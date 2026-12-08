@@ -1,24 +1,26 @@
-# R03 – Login flow, encryption wrapper and auth-code chains
+# R03 – Login flow and encryption wrapper (v3)
 
-**Part of:** `01_MAIN_Master_Instructions.md` · **Mapping:** `04_Code_Mapping.md` · **Status:** DRAFT for review
+**Part of:** `01_MAIN_Master_Instructions.md` · **Mapping:** `04_Code_Mapping.md` · **Status:** v3 (user-approved corrections 2026-12-08)
 
 **Level:** Application · **Configured at:** Application → Action Chains + event listener `vbAfterNavigate` · **Technology:** VBCS / Fusion VBS (calls ORDS)
 
-## Chains
+## Mandatory application chains
 | Chain | Params / returns | Does |
 |---|---|---|
 | `vbAfterNavigateListener` | event | Calls `loginInfoAC` after every navigation |
-| `loginInfoAC` | – | Picks `loginGuid` (LOCAL_DEV → `userLogin`, else `$application.user.guId`), encrypts it, calls employee endpoint then supplier endpoint, sets `isEmployee` / `isSupplier` and the type variables |
+| `loginInfoAC` | – | Picks `loginGuid` (LOCAL_DEV → `userLogin`, else `$application.user.guId`), encrypts it, calls the employee login endpoint then the supplier login endpoint, sets `isEmployee` / `isSupplier` and the type variables |
 | `encryptAC` | param `rawData` → returns encrypted string | Wrapper over `$functions.encryptJs(rawData, secretKey, time, unit)`. **All chains must use this wrapper** |
-| `authCodeAc` | returns encrypted string | `encryptJs($constants.authCode, …)`. Result is sent as header `x-authority-code` (or `x-auth-token` for one-time-token modules) |
+
+**`authCodeAc` is not part of the framework (v3).** It is not created, and no chain calls `application:authCodeAc`. `authCode` / `authCodeAttach` constants are optional and created only if the user asks.
 
 ## Rules
+- `loginGuid`: LOCAL_DEV → `$variables.userLogin` (developer hard-codes the GUID in `userLogin`); DEV / UAT / LIVE → `$application.user.guId`.
+- Endpoint id format: `<ExtensionID>:<serviceName>/<endpointName>` (e.g. `site_SmacApplication:ords/getSupplierDtl`). Per application change only the Extension ID / service and the two login endpoint names.
 - Encrypt ids as strings (`String(id)`); `0` is rejected otherwise.
-- Generate a **fresh** `authCodeAc` result for every ORDS call (one-time token modules reject reuse – MAIN §4.7).
-- Per-application change: service connection name and endpoint names in `loginInfoAC`.
+- Encrypt a fresh value for every ORDS call; never cache encrypted values.
 
 ## Known observations
-- All three chains have an **empty `catch`**, so failures are silent and the caller receives `undefined`. Recommended template below (needs approval before replacing the baseline).
+- `loginInfoAC` and `encryptAC` have an **empty `catch`**, so failures are silent and the caller receives `undefined`. Recommended template below (needs approval before replacing the baseline).
 
 ## SAMPLE – `vbAfterNavigateListener.js` (application)
 **Source file:** `2_vbAfterNavigateListener.js`
@@ -56,8 +58,8 @@ define([
 });
 ```
 
-## SAMPLE – `loginInfoAC.js`
-**Source file:** `3_loginInfoAC.js`
+## SAMPLE – `loginInfoAC.js` (v3 – no authCode)
+**Source:** user sample 2026-12-08. Change only the endpoint ids per application.
 
 ```javascript
 define([
@@ -166,47 +168,18 @@ define([
 });
 ```
 
-## SAMPLE – `authCodeAc.js`
-**Source file:** `5_authCodeAc.js`
-
+## Example – calling a business endpoint with the login GUID
 ```javascript
-define([
-  'vb/action/actionChain',
-  'vb/action/actions',
-  'vb/action/actionUtils',
-], (
-  ActionChain,
-  Actions,
-  ActionUtils
-) => {
-  'use strict';
-
-  class authCodeAc extends ActionChain {
-
-    /**
-     * @param {Object} context
-     * @return {any} 
-     */
-    async run(context) {
-      const { $application, $base, $extension, $constants, $variables, $functions } = context;
-
-      try {
-       let encryptValue= await $functions.encryptJs($constants.authCode, $constants.secretKey, $constants.time, $constants.unit);
-
-        return encryptValue;
-      } catch (error) {
-      }
-
-
-    }
-  }
-
-  return authCodeAc;
+//3. Supplier details
+const responseSup = await Actions.callRest(context, {
+  endpoint: 'site_SmacApplication:ords/getSupplierDtl',
+  headers: {
+    'x-session-id': $variables.loginGuid,
+  },
 });
 ```
 
-
-## TEMPLATE (recommended) – `encryptAC` with a real catch
+## TEMPLATE (recommended, needs approval) – `encryptAC` with a real catch
 ```javascript
 // encryptAC - Start
 async run(context, { rawData }) {
@@ -220,4 +193,7 @@ async run(context, { rawData }) {
 }
 // encryptAC - End
 ```
-Same change applies to `authCodeAc`. Rethrowing is deliberate: the caller (a page chain) owns the user notification and the `finally` that closes dialogs.
+Rethrowing is deliberate: the caller (a page chain) owns the user notification and the `finally` that closes dialogs.
+
+## Changelog
+- 2026-12-08 – v3: `authCodeAc` removed (not created, never called); `loginInfoAC` sample confirmed without authCode; endpoint id format and `x-session-id` example added.
