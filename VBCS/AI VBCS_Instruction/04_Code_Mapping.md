@@ -32,6 +32,11 @@ All source files below were uploaded as samples of ONE application. Names in the
 | R11 | `onExportAC.js` → **use guardrail §8** | Page → chain | Excel export honouring date filters, `#downloadProgressDialog` | `COLUMN_DEFINITIONS`, endpoint, sheet / file name |
 | R12 | `attachment.txt` (ExcelJS tanker export, `b2ad3785`) | Page → chain | OPTIONAL styled export – needs your decision | everything |
 | – | `filterCriterionListener` + `<app>searchconfig.json` + `searchContext` | Page → chain / `resources/data` / Page JSON | Every Smart Search page – delivered one by one (guardrail §5) | filters, tags, `searchObj` fields |
+## 3b. Page level – Add / Edit (oj-sp-advanced-create-edit)
+| Ref | Source | Configured in | When | Change per app |
+|---|---|---|---|---|
+| R18 | base_code_v1–v4 (CIC, Tanker Master, Tanker Transaction) | Flow JS + Page JSON / HTML / JS / chains | Every Add / Edit page | names, endpoints, fields, statuses, toolbar rows |
+
 
 ## 4. Server side
 
@@ -57,6 +62,6 @@ All source files below were uploaded as samples of ONE application. Names in the
 | Attachments | R16 (ask about the one-time token header) |
 | Excel export | Guardrail §8. R12 only if you approve it |
 | After all code is delivered | Guardrail §9 – test list |
-
+| Need an Add / Edit page | R18 |
 ## Changelog
 - 2026-12-08 – v3: guardrail added to R04 / R07 / Smart Search rows; R03 without `authCodeAc`; R08 / R11 / R01 overrides; filterCriterionListener row; decision aids updated.
