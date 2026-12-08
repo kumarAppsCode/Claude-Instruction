@@ -2,7 +2,7 @@
 
 **Status:** v3 – corrections from user testing applied (see Changelog).
 **Role:** MAIN guardrail file. Read this first for every new Oracle VBCS / Fusion Visual Builder Studio (VBS) custom application.
-**Companion files:** `02_Development_Checklist.md` (separate, Step 2), `03_Application_Mapping.md`, `04_Code_Mapping.md`, `reference/` (R01–R17) and `VBCS_SmartSearch_UI_CSS_Guardrail.md` (every Smart Search page). Registry in Section 14.
+**Companion files:** `02_Development_Checklist.md` (separate, Step 2), `03_Application_Mapping.md`, `04_Code_Mapping.md`, `reference/` (R01–R18) and `VBCS_SmartSearch_UI_CSS_Guardrail.md` (every Smart Search page). Registry in Section 14.
 
 > **How the samples relate to new applications.** All reference code in this set comes from ONE sample application (CIC Supplier Invoice, plus SMAC SQL/ORDS samples). Every application has the SAME structure. Only table names, column names, endpoint names, variable names and business rules change. Code that is generic (e.g. dialog Ok / Cancel chains, encryption chains, pagination) stays the same; only the endpoint / variable names are swapped. Where a reference file shows `<PLACEHOLDER>`, replace it per application. Where it shows a sample name (e.g. `postCICSearch`), that name is application-specific.
 >
@@ -300,6 +300,7 @@ Ask one clear question set (Add/Edit templates: one question at a time) about: E
 | R15 | `reference/ords-plsql/R15_Header_Detail_Package_ORDS.md` | SQL/PLSQL + ORDS | header + detail (SMAC request, payment) |
 | R16 | `reference/ords-plsql/R16_Attachment_Package_ORDS.md` | SQL/PLSQL + ORDS | attachments |
 | R17 | `reference/ords-plsql/R17_Security_Token_Header_Contract.md` | SQL/PLSQL | `fs_security_pkg`, `fs_portal_utility_pkg`, headers |
+| R18 | `reference/page-add-edit/R18_AddEdit_Advanced_Page.md` | VBCS Page + Flow | Advanced Add / Edit page (oj-sp-advanced-create-edit) |
 | – | `reference/pending/README_Pending.md` | – | Add/Edit page, OIC, APEX (not yet provided) |
 
 Project guardrails (linked, not copied): **`VBCS_SmartSearch_UI_CSS_Guardrail.md`** (every Smart Search page – wins over R01/R08/R11 samples), `vbcs_guardrail_main.md`, `Smart Search Guardrail Instruction.md`, `VBCS_AddEdit_Page_Guardrail_v2.md`, `VBCS_AddEdit_Reference_Patterns.md`, `VBCS_Conditional_Columns_Guardrail.md`, `VBCS_Excel_Export_Guardrail.md`, `VBCS_PDF_Generation_Guardrail.md`, `VBCS_PCS_ProcessOps_Guardrail.md`.
