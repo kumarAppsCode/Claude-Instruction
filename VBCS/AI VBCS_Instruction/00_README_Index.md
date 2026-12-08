@@ -34,6 +34,8 @@ VBCS_Master_Framework/
    │  ├─ R15_Header_Detail_Package_ORDS.md              header/detail packages + ORDS
    │  ├─ R16_Attachment_Package_ORDS.md                 attachments + ORDS
    │  └─ R17_Security_Token_Header_Contract.md          fs_security_pkg / fs_portal_utility_pkg / headers
+   ├─ page-add-edit/
+   │  └─ R18_AddEdit_Advanced_Page.md       Add / Edit page: layouts, toolbar, save, approval, child tables, attachments
    └─ pending/
       └─ README_Pending.md                              Add/Edit page, OIC, APEX placeholders
 ```
