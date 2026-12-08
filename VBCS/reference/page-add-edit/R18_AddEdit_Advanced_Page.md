@@ -1,6 +1,21 @@
-# R18 – Advanced Add / Edit Page (`oj-sp-advanced-create-edit`) – FINAL v1
+# R18 – Advanced Add / Edit Page (`oj-sp-advanced-create-edit`) – FINAL v3
 
-**Status:** FINAL v1 (2026-12-08) – baseline for every new Add/Edit page. Built from four uploaded samples and your decisions (§17).
+**Status:** FINAL v2 (2026-12-08) – baseline for every new Add/Edit page. Built from four uploaded samples, your decisions (§17) and the SMAC Payment build (v4.3, layout accepted).
+
+**R18 is a set of four files – read all of them:**
+
+| File | Holds |
+|---|---|
+| `R18_AddEdit_Advanced_Page.md` (this file) | rules, variables, listeners, page load, save family, child chains, validation / test lists |
+| `R18A_AddEdit_HTML_Layout.md` | **pattern registry** + common HTML rules, shell, standard dialogs, JSON items, HTML self-check |
+| `R18A_P1_Section_Cards_CIC.md` | P1 markup – section cards + child tabs (CIC) |
+| `R18A_P2_Train_Wizard.md` | P2 markup – train / wizard (Tanker Master) |
+| `R18A_P3_Header_Line_Table.md` | P3 markup – header card + line table (Tanker Transaction) |
+| `R18A_PX_New_Pattern_Template.md` | template to add a future UI pattern |
+| `R18B_AddEdit_Approval_Actions.md` | **copy-ready code**: toolbar (`getToolBarNew`), dispatcher, all action dialogs, listeners, Cancel chains, Ok chains (Save · Submit · Approve · Reject · Withdraw · Reassign · More Info · RPA · Cancel), approval inputs checklist |
+| `R18C_AddEdit_New_Chat_Prompt.md` | prompt to paste in a new chat, corrections not to repeat, final self-check |
+
+If this file and R18A (+ pattern files) / R18B differ on markup or chain code, **R18A / R18B win** (they are copied from the accepted page).
 **Level / Tech:** VBCS Page + the Flow functions it depends on → ORDS (R13–R17)
 **GitHub location:** `VBCS/reference/page-add-edit/R18_AddEdit_Advanced_Page.md` (§18)
 **Read with:** `01_MAIN_Master_Instructions.md` (v3), `04_Code_Mapping.md`, `R03` (`encryptAC`, `loginInfoAC`), `R05` (FlowModule), `R08` (search / paging / refresh), `R10` (dialogs Open / Ok / Cancel), `R11` (export), `R15` (`process_data`), `R16` (attachments – server), `R17` (headers), `OtherFiles/VBCS_SmartSearch_UI_CSS_Guardrail.md` §1 (buttons), §2 (SDP), §8 (`onExportAC`).
@@ -29,30 +44,9 @@
 
 Extras only when the screen needs them (list in checklist): `p<App>Type` (user type), `pOpenBy` (`fromCaller`), `pRawHeaderId` (decrypted header id, page variable – not an input), `trainVar` (train), `reviseStatus` (revise).
 
-### Rule 2 – Every table: Add · Refresh · Export in the table header bar
-```html
-<!-- ==================== <Child> Table Header - Start ==================== -->
-<div class="oj-flex oj-sm-justify-content-space-between oj-sm-align-items-center table-header-bar">
-  <h6 class="table-title"><Child Title></h6>
-  <div class="oj-flex oj-sm-align-items-center table-btn-gap">
-    <oj-button id="<child>RefreshBtn" chroming="solid" label="Refresh"
-      on-oj-action="[[$listeners.<child>RefreshBtnAction]]">
-      <span slot="startIcon" class="oj-ux-ico-refresh" style="color: white;"></span>
-    </oj-button>
-    <oj-button id="<child>ExportBtn" chroming="solid" label="Export"
-      disabled="[[ $variables.isExporting || !$variables.<child>ADP.data || $variables.<child>ADP.data.length === 0 ]]"
-      on-oj-action="[[$listeners.<child>ExportBtnAction]]">
-      <span slot="startIcon" class="oj-ux-ico-file-excel" style="color: white;"></span>
-    </oj-button>
-    <oj-button id="<child>AddBtn" chroming="solid" label="Add"
-      disabled="[[ $variables.isFieldDisable || $variables.pNavCode === 'CREATE' ]]"
-      on-oj-action="[[$listeners.<child>AddBtnAction]]">
-      <span slot="startIcon" class="oj-ux-ico-plus" style="color: white;"></span>
-    </oj-button>
-  </div>
-</div>
-<!-- ==================== <Child> Table Header - End ====================== -->
-```
+### Rule 2 – Every table: Refresh · Export · Add above the table + Prev / Next below
+Markup: the chosen pattern file (P1 §4 tab card, P3 §4–5 line bar + table; copy exactly). Buttons right-aligned, `chroming="solid"`, class `oj-button-sm app-dark-btn`; white label and icon from the page `<style>` (R18A-P1 §2; P2 adds `hide-required-icon`, R18A-P2 §2) – inline `style` does not reach the inner label. Paging: outlined Prev / read-only `pagination-text-area` / outlined Next, class `oj-button-sm app-page-btn` (32 px), text `(a-b of t items)`.
+No `table-header-bar` / `table-title` app.css classes and no invented hint text ("Save the request first…").
 - Add is disabled until the header is saved (`pNavCode === 'CREATE'` ⇒ no header id yet) and when the page is read-only. (S4 `onAddAttachBtn` auto-saves the header first – use that pattern only for attachments, §11.3.)
 - Read-only / history tables are **not** on the Add/Edit page (separate page).
 - Row icons (edit / delete / download / about) in the first column: `template: "customTemplate"`, `frozenEdge: "start"`; delete / edit hidden or grey when read-only.
@@ -80,6 +74,13 @@ Extras only when the screen needs them (list in checklist): `p<App>Type` (user t
 
 ### Rule 5 – Framework rules
 try / catch / finally in every chain and function; dialogs opened by a chain are closed in `finally`; fresh `encryptAC` per value; call `application:encryptAC` exactly as the web app defines it (param `rawData` in the CIC app – §17 Q8); endpoint ids as you share them; no real secret / e-mail / hostname; `authCode` / `authCodeAttach` headers only when you confirm (MAIN §3 – they are optional; S4 uses them); unique element ids; Start / End comment markers; only CryptoJS + SheetJS.
+
+
+### Rule 6 – HTML = R18A, no restyling
+Styling inline + one page `<style>` block; wrapper `sampleDemo1 / componentDemoContent1 / mainContent1`; **every `oj-*` component has an id**; column rule: 2–3 cards in a row ⇒ `max-columns="1"`, a single card in its row ⇒ `max-columns="2" columns="2"` (R18A §1 H1–H13). The column rule is per pattern – P1: 2–3 cards ⇒ 1, single card ⇒ 2; P2: step panel ⇒ 4; P3: header ⇒ 2.
+
+### Rule 7 – Approval = R18B, inputs first
+Toolbar, dispatcher, dialogs and Ok / Cancel chains are copied from R18B. Approval chains are written only when the R18B §9 inputs (endpoint ids, `apprProcess`, `submitPCSPayload`, status list) are confirmed; until then the page ships with Save / Save and Close / About.
 
 ---
 
@@ -141,11 +142,14 @@ try / catch / finally in every chain and function; dialogs opened by a chain are
 
 | Screen shape | Layout |
 |---|---|
-| Single form, no child table | **B – Train** (steps per section, last step = review) |
-| Header + 1 child table | **C – Header + line table** |
-| Header + 2+ child tables / role sections | **A – Section panels**, child tables in `oj-tab-bar` + `oj-switcher` |
+| Single form, no child table | **B – Train** = pattern **P2** (`R18A_P2_Train_Wizard.md`) |
+| Header + 1 child table | **C – Header + line table** = pattern **P3** (`R18A_P3_Header_Line_Table.md`) |
+| Header + 2+ child tables / role sections | **A – Section panels** = pattern **P1** (`R18A_P1_Section_Cards_CIC.md`) |
+| New design | add a pattern with `R18A_PX_New_Pattern_Template.md` from an accepted base code |
 
-Form columns from field count: ≤ 6 → 2, 7–16 → 3, > 16 → 4 (or split into train steps). The checklist states layout + columns per section.
+The checklist states `Layout pattern: P<n>`; the user's choice wins over the screen-shape default (R18A §3).
+
+Form columns: section panels (A / C) follow the column rule (Rule 6: cards side by side ⇒ 1, single card in its row ⇒ 2). Train steps (B) may use more columns: ≤ 6 fields → 2, 7–16 → 3, > 16 → 4. The checklist states layout + columns per section.
 
 ### 4.1 Shell (all layouts)
 ```html
@@ -166,13 +170,13 @@ Form columns from field count: ≤ 6 → 2, 7–16 → 3, > 16 → 4 (or split i
 ```
 
 ### 4.2 Layout A – Section panels (S1)
-`oj-panel` cards in `oj-flex` rows (`flex: 1; min-width: 300px`), coloured header strip, each card = `oj-validation-group id="<section>_validation" valid="{{ $variables.formValidation.<section>_validation }}"` + `oj-form-layout label-edge="start" label-width="45%"`. Role / type scenarios with `oj-bind-if` (one commented block per scenario). Child tables in tabs, each with the Rule 2 bar.
+Markup: **R18A-P1 §3–4** – `oj-panel` cards in flex rows (`flex: 1; min-width: 300px`), dark header strip, each editable card = `oj-validation-group id="<section>_validation" valid="{{ $variables.formValidation.<section>_validation }}"` + `oj-form-layout label-edge="start" label-width="45%" max-columns` by the column rule (Rule 6). Role / type scenarios with `oj-bind-if` (one commented block per scenario). Child tables in tabs, each with the Rule 2 bar.
 
 ### 4.3 Layout B – Train (S2)
-`oj-train` steps 1…N-1 = sections, N = **Review and Confirm** (`readonly`, `hide-required-icon`). Step disabled when status `PEN`, or a previous section's group ≠ `valid`, or a required section attachment is missing (status ≠ `APR`). Section shown by `oj-bind-if` on `trainVar`. Bottom bar: Close (step 1), Back (2…N), Next (1…N-1, validates the current group first). Section form `label-edge="top" max-columns="4"`.
+`oj-train` steps 1…N-1 = sections, N = **Review and Confirm** (`readonly`, `hide-required-icon`). Step disabled when status `PEN`, or a previous section's group ≠ `valid`, or a required section attachment is missing (status ≠ `APR`). Section shown by `oj-bind-if` on `trainVar`. Bottom bar: Close (step 1), Back (2…N), Next (1…N-1, validates the current group first). Section form `label-edge="top" max-columns="4"`. Markup + chain contracts: **R18A-P2**.
 
 ### 4.4 Layout C – Header + line table (S3)
-Header card (read-only system fields, `max-columns="2"`) → Rule 2 bar + header total (read-only) → `oj-table` (custom action column, `numberformat`, `Date`, footers) → paging bar (R07 style: Prev / `pagination<Child>Display` / Next) → line dialog (`#<child>Dialog`, validation group, Save & Close, Save & Add Another, Cancel; LOV editable only when `<child>Method === 'POST'`).
+Markup: **R18A-P3** (P1 header cards allowed when the user asks). Header card (column rule of the pattern) → status / system card read-only → Rule 2 bar + header total (read-only) → `oj-table` (custom action column, `numberformat`, `Date`, footers) → paging bar (R07 style: Prev / `pagination<Child>Display` / Next) → line dialog (`#<child>Dialog`, validation group, Save & Close, Save & Add Another, Cancel; LOV editable only when `<child>Method === 'POST'`).
 
 ### 4.5 Field rules
 System fields `disabled="true"`; editable fields bound to the edit-state flag; dates `dd-MMM-yyyy` converter with `min` chains; amounts number converter (3 decimals), right aligned, calculated amounts disabled; repeated validators as page constants; LOV popup search via read-only input + search icon (S2); unique ids.
@@ -180,6 +184,7 @@ System fields `disabled="true"`; editable fields bound to the edit-state flag; d
 ---
 
 ## 5. Dialogs
+Markup of every dialog: R18A §5 (standard), the pattern file (pattern dialogs) and R18B §5 (approval actions). Listener names: R18B §6.
 
 | Dialog | Open (handler) | Ok chain | Cancel chain |
 |---|---|---|---|
@@ -235,6 +240,7 @@ S4 `Promise.all([...].map(fn => fn()))` is the VB parallel pattern – keep it.
 ---
 
 ## 7. Toolbar and dispatcher (CIC – baseline)
+Full code: **R18B §2 (toolbar) and §3 (dispatcher)**.
 
 ### 7.1 FlowModule `getToolBarNew(taskId, statusCode, userType, appOpenBy, roleCode, roleName)`
 Task ⇒ `getApprovalToolBar`, no task ⇒ `getNonApprovalToolBar`; supplier users drop `approvalHistory`.
@@ -277,6 +283,7 @@ Input `p_transaction_id` (encrypted header id), `p_app_check` (boolean). Reads t
 ---
 
 ## 8. Save and approval chains (S4 – baseline)
+Full code of the approval Ok / Cancel chains: **R18B §7–§8**. Inputs to collect first: **R18B §9**.
 
 ### 8.1 Save family
 | Chain | After success | Returns |
@@ -433,7 +440,7 @@ Dependent LOV refresh on a field change: `fireDataProviderEvent({ target: $varia
 ---
 
 ## 12. CSS
-Theme = the app's existing theme (S1 `#1e4655`, S2/S3 `#084C4C` / border `#043f3f`); different colour only when you give it. Classes: `.table-header-bar { margin: 0 2%; }`, `.table-btn-gap { gap: 8px; }`, `.table-title`, `.amount-total { font-weight: bold; text-align: right; font-size: 12px; }`, `.hide-required-icon`, `#<pageId>_h_cancelAction { display: none !important; }`.
+No page-layout classes in app.css. Everything the page needs is in the **page `<style>` block at the top of the HTML (R18A-P1 §2; P2 adds `hide-required-icon`, R18A-P2 §2)**: hide `#<pageId>_h_cancelAction`, dark table header per child content id, `app-dark-btn` (white labels), `app-page-btn` (32 px), child dialog width. Theme = the app's existing theme (S1 `#1e4655`, S2/S3 `#084C4C` / border `#043f3f`); a different colour only when you give it. The CSS step of the generation order therefore delivers "no app.css change" unless the app needs a global class.
 
 ---
 
@@ -453,6 +460,9 @@ Checklist must list: layout + columns, nav params + extras, header / child types
 - No external approval JS; PCS via ORDS endpoints.
 - No duplicate ids; no real secret / e-mail / hostname / hard-coded user.
 - SDPs: `endpoint` + `fetchChain`.
+- HTML passes the R18A §7 self-check + the pattern file self-check; approval code passes the R18B §10 self-check.
+- Page load opens / closes `#loadingDialog` safely (`toggleDialogSafe`: `customElements.whenDefined('oj-dialog')` + busy context) – avoids "Cannot access methods before element is upgraded".
+- `aToolGeneric` has no JSON default; every variable / constant has a `description`.
 
 ## 15. Test list
 CREATE / EDIT open · approval mode (taskId) · each toolbar button per status · Save / Save & Close / Submit (valid + invalid) · each approval Ok (success, update error, OPA error, OPA timeout for RPA) · window close vs navigate back · each table Add / Edit / Delete / Refresh / Export / Prev / Next · footer total = export total = header total after changes · attachment upload (size / type reject) and download · LOV search · read-only states.
@@ -511,11 +521,20 @@ VBCS/
 │  └─ 04_Code_Mapping.md            ← "Page level – Add / Edit" row R18
 └─ reference/
    ├─ page-add-edit/
-   │  └─ R18_AddEdit_Advanced_Page.md   (this file)
+   │  ├─ R18_AddEdit_Advanced_Page.md   (this file – rules)
+   │  ├─ R18A_AddEdit_HTML_Layout.md    (pattern registry + common HTML)
+   │  ├─ R18A_P1_Section_Cards_CIC.md   (P1 – section cards + tabs)
+   │  ├─ R18A_P2_Train_Wizard.md        (P2 – train / wizard)
+   │  ├─ R18A_P3_Header_Line_Table.md   (P3 – header + line table)
+   │  ├─ R18A_PX_New_Pattern_Template.md (template for future patterns)
+   │  ├─ R18B_AddEdit_Approval_Actions.md (toolbar, dialogs, Save / Submit / Approve / Reject … code)
+   │  └─ R18C_AddEdit_New_Chat_Prompt.md  (prompt + corrections + self-check)
    └─ pending/README_Pending.md     ← Add/Edit row → done (R18)
 ```
 
 ## Changelog
+- 2026-12-08 – FINAL v3: layouts A / B / C linked to R18A patterns P1 / P2 / P3 (registry + one file per pattern + PX template); column rule per pattern; references renumbered.
+- 2026-12-08 – FINAL v2: split into R18 + R18A (HTML) + R18B (approval actions) + R18C (new-chat prompt) after the SMAC Payment build; Rule 2 now points to the accepted markup (no app.css classes); new Rules 6–7; column rule; CSS in the page `<style>`; validation list adds the R18A / R18B self-checks, safe loading dialog and variable descriptions.
 - 2026-12-08 – FINAL v1: added S4 (page load, save family, all approval Ok chains through ORDS, cancel / withdraw / return to creator / reassign to previous, receipt line chains, attachment upload / download, LOV fetch); removed `approvalProcess.js`; CIC toolbar for all pages; child chains on the search-page pattern with Prev / Next and server grand totals; S4 observations; decisions Q6–Q11.
 - 2026-12-08 – DRAFT v3: decisions Q1–Q5, Q8, Q9.
 - 2026-12-08 – DRAFT v2: consolidated S1–S3, mandatory rules.
