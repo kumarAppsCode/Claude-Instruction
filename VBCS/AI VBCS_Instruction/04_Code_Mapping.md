@@ -1,34 +1,37 @@
-# Code Mapping – reference file ↔ source code ↔ when / where to use
+# Code Mapping – reference file ↔ source code ↔ when / where to use – v3
 
-**Used with:** `01_MAIN_Master_Instructions.md`. Status: DRAFT for review.
+**Used with:** `01_MAIN_Master_Instructions.md`.
 All source files below were uploaded as samples of ONE application. Names in the "Source file" column are the upload names; the code is embedded (masked) in the reference file.
+
+> **v3 override:** `VBCS_SmartSearch_UI_CSS_Guardrail.md` replaces the `clearAllSmartSearchChips` (R01), `onResetAc` (R08) and `onExportAC` (R11) samples, and removes every `authCodeAc` call. When a row below says "also read the guardrail", read it before generating.
 
 ## 1. Application level
 
 | Ref | Source file(s) | Configured in VBCS | Use when | Per-app change |
 |---|---|---|---|---|
-| R01 | `WebAppJsCode.Js` | Application → JavaScript | Every app: encryption, CDN loaders, helpers, Smart Search DOM helpers | none (reuse as-is) |
-| R02 | `WebAppJson.json` | Application → JSON | Every app: types, variables, constants, listeners | id, urlId, service name, endpoints, `empType`/`supType` fields, secrets |
-| R03 | `vbAfterNavigateListener.js` (app), `loginInfoAC.js`, `encryptAC.js`, `authCodeAc.js` | Application → Action chains + listener | Every app: login detection, encryption wrapper, auth code | service connection + endpoint names in `loginInfoAC` |
-| R04 | `Css_File.css` | Application → CSS | Every Smart Search app | confirm colour |
+| R01 | `WebAppJsCode.Js` | Application → JavaScript | Every app: encryption, CDN loaders, helpers, Smart Search DOM helpers. **Use `clearAllSmartSearchChips` from guardrail §6** | none (reuse as-is) |
+| R02 | `WebAppJson.json` | Application → JSON | Every app: types, variables, constants, listeners. Generated from the user's application JSON sample | id, urlId, displayName, Extension ID / service, login endpoints, `empType`/`supType` fields, `userLogin` |
+| R03 | `vbAfterNavigateListener.js` (app), `loginInfoAC.js`, `encryptAC.js` | Application → Action chains + listener | Every app: login detection, encryption wrapper. **No `authCodeAc`** | Extension ID / service + endpoint names in `loginInfoAC` |
+| R04 | `Css_File.css` | Application → CSS. **Also read `VBCS_SmartSearch_UI_CSS_Guardrail.md`** | Every Smart Search app | confirm colour |
 
 ## 2. Flow level
 
 | Ref | Source file(s) | Configured in VBCS | Use when | Per-app change |
 |---|---|---|---|---|
-| R05 | `FlowModule.js`, `FlowModuleJson.Json`, `vbAfterNavigateListener.js` (flow) | Flow → JavaScript / JSON / listener | Flows with approval toolbar, history navigation, DevTools security | process names, URLs, `cicType` branches |
+| R05 | `FlowModule.js`, `FlowModuleJson.Json`, `vbAfterNavigateListener.js` (flow) | Flow → JavaScript / JSON / listener | Flows with approval toolbar, history navigation, DevTools security. Flow JSON generated from the user's FlowModule JSON sample | process names, URLs, `cicType` branches |
 
-## 3. Page level – Smart Search
+## 3. Page level – Smart Search (always also read `VBCS_SmartSearch_UI_CSS_Guardrail.md`)
 
 | Ref | Source file(s) | Configured in VBCS | Use when | Per-app change |
 |---|---|---|---|---|
-| R06 | `Search_Page_Json.Json` | Page → JSON | Every Smart Search page | variables, types, columns, filters, LOVs |
-| R07 | `PageHtml.html` | Page → HTML | Every Smart Search page | columns, templates, dialogs, buttons |
-| R08 | `Search.Js`, `PageLoad.Js`, `searchAc.js` (= `Search_Button_searchAc.js`), `onResetAc.js`, `onClickRefreshAc.js`, `nextBtnAc.js` (`11_Next_Button.js`), `prevBtnAc.js` (`12_Previous_Button.js`) | Page → JS + chains | Search, paging, reset, refresh | endpoint name, `searchObj` fields |
-| R09 | `10_Create_Button`, `13_Edit_Button`, `14_History_Navigation`, `16_Download_Report`, `17_link_to_integration`, `21_Syn_Data_From_integration`, `integration_status_Error.js` (only `HyperlinkClickChain`) | Page → chains | Row / toolbar actions | page names, params, endpoints |
+| R06 | `Search_Page_Json.Json` | Page → JSON | Every Smart Search page. SDPs need `endpoint` + `fetchChain` (guardrail §2); `searchContext` given separately (guardrail §5) | variables, types, columns, filters, LOVs |
+| R07 | `PageHtml.html` | Page → HTML. **Also read `VBCS_SmartSearch_UI_CSS_Guardrail.md`** (buttons, table templates, frozenEdge) | Every Smart Search page | columns, templates, dialogs, buttons |
+| R08 | `Search.Js`, `PageLoad.Js`, `searchAc.js`, `onClickRefreshAc.js`, `nextBtnAc.js`, `prevBtnAc.js` (`onResetAc` → guardrail §7) | Page → JS + chains | Search, paging, reset, refresh. Search header `x-entity-type` (no `authCodeAc`) | endpoint name, `searchObj` fields |
+| R09 | `10_Create_Button`, `13_Edit_Button`, `14_History_Navigation`, `16_Download_Report`, `17_link_to_integration`, `21_Syn_Data_From_integration`, `integration_status_Error.js` (only `HyperlinkClickChain`) | Page → chains | Row / toolbar actions, hyperlink + error popup | page names, params, endpoints |
 | R10 | `15_Cancel_Button` (+ `15a` Ok, `15b` Cancel), `22a_Delete_Button_Ok`, `22b_Delete_Button_Cancel`, `18_pending_with_` (+ `18a` Close), `19_about_Button_in_table` (+ `19a` Close) | Page → chains | Any dialog flow: Open / Ok / Cancel are separate chains | endpoint + payload variable names only |
-| R11 | `onExportAC.js` (`9_Export_Excel_Button`) | Page → chain | Excel export honouring date filters | `COLUMN_DEFINITIONS`, endpoint, sheet / file name |
+| R11 | `onExportAC.js` → **use guardrail §8** | Page → chain | Excel export honouring date filters, `#downloadProgressDialog` | `COLUMN_DEFINITIONS`, endpoint, sheet / file name |
 | R12 | `attachment.txt` (ExcelJS tanker export, `b2ad3785`) | Page → chain | OPTIONAL styled export – needs your decision | everything |
+| – | `filterCriterionListener` + `<app>searchconfig.json` + `searchContext` | Page → chain / `resources/data` / Page JSON | Every Smart Search page – delivered one by one (guardrail §5) | filters, tags, `searchObj` fields |
 
 ## 4. Server side
 
@@ -44,11 +47,16 @@ All source files below were uploaded as samples of ONE application. Names in the
 
 | Situation | Go to |
 |---|---|
-| New app, first day | MAIN §3, R01–R04, checklist |
-| New Smart Search list page | R06 → R07 → R08 → R09 → R10 → R11 |
+| New app, first day | MAIN §3, R01–R04, checklist v3 |
+| New Smart Search list page | Guardrail (whole file) → R06 → R07 → R08 → R09 → R10 → guardrail §8 |
 | Add a confirm dialog | MAIN §7.2, R10 (copy Ok / Cancel, change endpoint) |
+| New LOV / SDP | Guardrail §2 (endpoint + fetchChain) |
+| Smart Search filter not working | Guardrail §5 mapping table |
 | New table with CRUD from VBCS | R14 (simple) or R15 (header + detail), then R17 |
 | Need a document reference number | R13 |
-| Attachments | R16 |
-| Excel export | R11 (SheetJS). R12 only if you approve it |
-| Debug "Token already used" / "Token expired" | MAIN §4.7, R17 |
+| Attachments | R16 (ask about the one-time token header) |
+| Excel export | Guardrail §8. R12 only if you approve it |
+| After all code is delivered | Guardrail §9 – test list |
+
+## Changelog
+- 2026-12-08 – v3: guardrail added to R04 / R07 / Smart Search rows; R03 without `authCodeAc`; R08 / R11 / R01 overrides; filterCriterionListener row; decision aids updated.
