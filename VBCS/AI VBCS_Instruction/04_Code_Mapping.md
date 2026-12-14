@@ -48,7 +48,7 @@ All source files below were uploaded as samples of ONE application. Names in the
 | R15 | `NWS_SMAC_PAYMENT_PKG.sql`, `NWS_SMAC_PKG.sql` (+ outline of `NWS_CONT_VISITOR_PKG_01.sql`) | 2 (payment), 3 (request) | Header + detail transactions | tables, columns, business rules |
 | R16 | `NWS_SMAC_ATTACHMENT_PKG.sql` | 4 | Attachments for any transaction | `transaction_id` target table, ORDS module |
 | R17 | `FS_SECURITY_PKG.sql`, `FS_PORTAL_UTILITY_PKG.sql` | before all | Shared by every package | none (shared; keys masked) |
-
+| R19 | `R19_Oracle_Database_Reference_Generic.md` | before R13–R17 | Need tables, indexes, views, column comments or the object list for a new app | prefix, table and column names, lookup types |
 ## 5. Decision aids
 
 | Situation | Go to |
@@ -65,6 +65,10 @@ All source files below were uploaded as samples of ONE application. Names in the
 | After all code is delivered | Guardrail §9 – test list |
 | Need an Add / Edit page | R18 → R18A (+ pattern) → R18B → **R18D** (corrections, wins) → R18C (prompt + self-check) |
 | Add / Edit Save fails, field disabled wrongly, id / status problem | R18D C4–C9, C16 |
+|Need DDL, indexes, views or column comments for a new table|R19, then R14 or R15
+|Check a package for missing mandatory-field messages|R19 section 13
+
+
 ## Changelog
 - 2026-12-14 – v3.1: R18D row and Add / Edit decision aids added.
 - 2026-12-08 – v3: guardrail added to R04 / R07 / Smart Search rows; R03 without `authCodeAc`; R08 / R11 / R01 overrides; filterCriterionListener row; decision aids updated.
