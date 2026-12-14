@@ -34,6 +34,7 @@ VBCS_Master_Framework/
    │  ├─ R15_Header_Detail_Package_ORDS.md              header/detail packages + ORDS
    │  ├─ R16_Attachment_Package_ORDS.md                 attachments + ORDS
    │  └─ R17_Security_Token_Header_Contract.md          fs_security_pkg / fs_portal_utility_pkg / headers
+   │  └─ R19_Oracle_Database_Reference_Generic.md       tables, indexes, views, comments, findings
    ├─ page-add-edit/
    │  └─ R18_AddEdit_Advanced_Page.md       Add / Edit page: layouts, toolbar, save, approval, child tables, attachments
    └─ pending/
@@ -57,3 +58,4 @@ VBCS_Master_Framework/
 
 ## Changelog
 - 2026-12-08 – v3: added `VBCS_SmartSearch_UI_CSS_Guardrail.md`; R03 without `authCodeAc`; MAIN, checklist, code mapping, R02 updated.
+- 2026-12-14 – v3.2: R19 generic database reference added.
