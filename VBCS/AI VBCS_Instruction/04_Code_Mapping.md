@@ -36,6 +36,7 @@ All source files below were uploaded as samples of ONE application. Names in the
 | Ref | Source | Configured in | When | Change per app |
 |---|---|---|---|---|
 | R18 | base_code_v1–v4 (CIC, Tanker Master, Tanker Transaction) | Flow JS + Page JSON / HTML / JS / chains | Every Add / Edit page | names, endpoints, fields, statuses, toolbar rows |
+| R18D | SMAC Payment page review (corrections) | Page JSON / HTML / JS / chains + checklist | **Every Add / Edit page – read with R18; wins over R18 / R18A / R18B / R18C where they differ** (WHO columns, payload mapping, `status_code`, `getPageStatus`, toolbar matrix, encrypted `X-Session-Id`, child Add on CREATE, dialogs, no hard-coding) | status codes, WHO table, endpoint ids |
 
 
 ## 4. Server side
@@ -62,6 +63,8 @@ All source files below were uploaded as samples of ONE application. Names in the
 | Attachments | R16 (ask about the one-time token header) |
 | Excel export | Guardrail §8. R12 only if you approve it |
 | After all code is delivered | Guardrail §9 – test list |
-| Need an Add / Edit page | R18 |
+| Need an Add / Edit page | R18 → R18A (+ pattern) → R18B → **R18D** (corrections, wins) → R18C (prompt + self-check) |
+| Add / Edit Save fails, field disabled wrongly, id / status problem | R18D C4–C9, C16 |
 ## Changelog
+- 2026-12-14 – v3.1: R18D row and Add / Edit decision aids added.
 - 2026-12-08 – v3: guardrail added to R04 / R07 / Smart Search rows; R03 without `authCodeAc`; R08 / R11 / R01 overrides; filterCriterionListener row; decision aids updated.
