@@ -17,6 +17,7 @@ Read from GitHub kumarAppsCode/Claude-Instruction (main), folder VBCS/:
 - reference/page-add-edit/R18A_AddEdit_HTML_Layout.md       (pattern registry + common HTML)
 - reference/page-add-edit/R18A_P<n>_*.md                   (markup of the chosen pattern – copy exactly)
 - reference/page-add-edit/R18B_AddEdit_Approval_Actions.md  (toolbar, dialogs, Save/Submit/Approve/Reject…)
+- reference/page-add-edit/R18D_AddEdit_Corrections_Guardrail.md (corrections C1–C16 – wins over R18 / R18A / R18B / R18C where they differ)
 - reference/page-add-edit/R18C_AddEdit_New_Chat_Prompt.md   (this file – checks)
 
 Header table: <HDR_TABLE>   Child table(s): <DTL_TABLE>
@@ -38,8 +39,8 @@ Short form when the details are already in a project doc: `ADD EDIT PAGE <PageNa
 
 ## 2. What the answer must contain (before code)
 
-1. Files read, with their GitHub paths.
-2. Checklist (R18 §13 + R18B §9): layout pattern (P1 / P2 / P3) and why, rows / steps and the pattern's column rule, every field
+1. Files read, with their GitHub paths (R18D included).
+2. Checklist (with the **Sample UI flow** section, R18D C1, and the toolbar matrix, C8) (R18 §13 + R18B §9): layout pattern (P1 / P2 / P3) and why, rows / steps and the pattern's column rule, every field
    (label / column / editable / LOV / validator), child table columns + totals, toolbar per status,
    approval actions in scope, endpoints and payloads (contracts), missing inputs.
 3. Wait for **approved**.
@@ -69,6 +70,21 @@ action chains → events → validation / test list. One file per step.
 | 14 | Approval code written without endpoints | R18B §9 inputs first; otherwise Save / Save and Close / About only |
 | 15 | Only the CIC layout existed; train / line-table pages forced into cards | Pick the pattern from R18A §2–3; copy that pattern file; new design ⇒ PX template from a sample |
 | 16 | Sample defects copied (duplicate ids, `{{ }}` on read bindings, page-only totals, encrypted literals) | Each pattern file lists its "do not copy" defects – check them |
+| 17 | Checklist without a screen sketch | "Sample UI flow" section first (R18D C1) |
+| 18 | Hard-coded URL / credential / user name / e-mail | Endpoint ids and constant names only; user = `$application.user.fullName`; scan in R18D C3 |
+| 19 | WHO columns missing from variables and payload (Save failed) | `defaultValue` with WHO keys on header **and** line; `getPageSysdate()` in each page JS (C4) |
+| 20 | Payload builder skipped columns / `created_by` | One line per table column; `created_by` POST only; `object_version_num` PUT only; caller checks `null` (C5) |
+| 21 | `defaultStatusId`, `editableStatusIds`, `getStatusLabel(status_id)` | Removed. `status_code` / `status_name` from the GET response; PL/SQL sets the default status (C6) |
+| 22 | Status list inside HTML or `isReadOnly(hdr, ids)` | `getPageStatus(statusCode, taskId)` → `isFieldDisable`; editable `DRA`, `WD`, `REJ`, `RIM`; `taskId` present = read-only (C7) |
+| 23 | Toolbar reduced to Save / About on an approval app | Full matrix in the checklist; stub keeps the same ids (C8) |
+| 24 | `X-Session-Id` encrypted again / `loadHeader` re-encrypts | Already encrypted → `pNavId`; `loadHeader` uses `pNavId` as is (C9) |
+| 25 | Success message on the first create save | Block kept commented (C10) |
+| 26 | Child Add disabled on CREATE | Enabled; saves header first (silent), then opens the line dialog (C11) |
+| 27 | `updatedFrom` guard reversed; chain without `finally` | `if (updatedFrom === 'external') return;` + try / catch / finally (C12) |
+| 28 | Line dialog without Cancel / wrong order; No before Yes | Save & Add Another · Save & Close · Cancel; confirm dialogs Yes first, then No (C13) |
+| 29 | Export icon not white | `style="color: white !important;"` on every button icon (C14) |
+| 30 | Variables without a real description; leftovers kept | What + why + where; unused variables removed (C15) |
+| 31 | Draft record locked after the first line | Edit state only from `isFieldDisable`, recomputed after every child save (C16) |
 
 ---
 
@@ -76,6 +92,7 @@ action chains → events → validation / test list. One file per step.
 
 - R18A §7 HTML self-check + the pattern file self-check – all items.
 - R18B §10 approval self-check – all items.
+- R18D §17 validation list (C1–C16) – all items; R18D C3 scan (URL / credential / e-mail / `user.username`) returns nothing.
 - Script checks: duplicate ids = 0, every `$listeners.x` exists in page JSON, every
   `$variables.x` / `$constants.x` / `$functions.x` exists, tags balanced.
 - Security scan of every file: no URL / host / instance name, no token / auth code / GUID / API key,
@@ -84,5 +101,6 @@ action chains → events → validation / test list. One file per step.
 - No new JS library (only CryptoJS, SheetJS); encryption chain unchanged.
 
 ## Changelog
+- 2026-12-14 – FINAL v3: R18D added to the read list; corrections 17–31 (R18D C1–C16); self-check extended.
 - 2026-12-08 – FINAL v2: prompt asks for the layout pattern (P1 / P2 / P3 / new); corrections 15–16; self-check references updated.
 - 2026-12-08 – FINAL v1: prompt, required answer shape, correction list from the SMAC Payment build (v3 → v4.3), final self-check.
