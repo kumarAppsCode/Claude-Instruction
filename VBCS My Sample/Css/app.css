@@ -1,0 +1,234 @@
+/* Add these groups to the application CSS (app.css). v3 - CIC Layout A (cards + dark table header). Colours are CSS variables - change them in one place. */
+
+/* ========================================================================================================== */
+/* SMAC Payment Add Edit - Page Container Fit - Start */
+/* ========================================================================================================== */
+.oj-sp-public-primary-content-container {
+  min-height: fit-content !important;
+}
+
+#paymentAddEdit_h_cancelAction {
+  display: none !important;
+}
+/* SMAC Payment Add Edit - Page Container Fit - End */
+
+/* ========================================================================================================== */
+/* SMAC Payment Add Edit - Colour Variables (sampled from CIC reference) - Start */
+/* ========================================================================================================== */
+:root {
+  --smac-card-border: #227e9e;
+  --smac-card-header: #1e4655;
+  --smac-input-bg: #eaeaea;
+  --smac-btn-bg: #1e4655;
+  --smac-paging-bg: #f0f8f9;
+  --smac-btn-disabled: #a5b5bb;
+}
+/* SMAC Payment Add Edit - Colour Variables - End */
+
+/* ========================================================================================================== */
+/* SMAC Payment Add Edit - Header Cards (Layout A - CIC look) - Start */
+/* ========================================================================================================== */
+/* Row of 3 equal cards with space between them */
+.smac-card-row {
+  gap: 24px;
+  margin: 8px 0 24px 0;
+  align-items: stretch;
+}
+
+.smac-card-row > .smac-card {
+  flex: 1 1 0;
+  min-width: 300px;
+}
+
+/* Card = oj-panel with light-blue border; padding keeps the header strip INSIDE the card (inset, not full width) */
+.oj-panel.smac-card {
+  border: 3px solid var(--smac-card-border);
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 12px;
+  box-shadow: none;
+}
+
+/* Dark header strip inside the card */
+.smac-card-header {
+  background: var(--smac-card-header);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.25rem;
+  padding: 18px 18px;
+  border-radius: 4px 4px 0 0;
+}
+
+/* Form area: labels right-aligned on the left, field on the right */
+.smac-card-form {
+  padding: 24px 28px 12px 12px;
+}
+
+.smac-card-form .oj-label,
+.smac-card-form .oj-label label {
+  font-weight: 600;
+  color: #222222;
+  text-align: end;
+}
+
+/* Grey boxed fields like the reference */
+.smac-card-form .oj-text-field-container,
+.smac-card-form .oj-text-area-container {
+  background-color: var(--smac-input-bg) !important;
+  border: 1px solid #5f6b6f !important;
+  border-radius: 3px;
+  min-height: 2.75rem;
+}
+
+.smac-card-form .oj-text-field.oj-disabled .oj-text-field-input,
+.smac-card-form .oj-text-area.oj-disabled .oj-text-area-input {
+  background-color: transparent;
+  color: #000000;
+}
+
+.amount-input input {
+  text-align: end;
+  font-weight: 700;
+}
+/* SMAC Payment Add Edit - Header Cards (Layout A - CIC look) - End */
+
+/* ========================================================================================================== */
+/* SMAC Payment Add Edit - Child Tab Card - Start */
+/* ========================================================================================================== */
+.oj-panel.smac-tab-card {
+  width: 100%;
+  padding: 12px;
+}
+
+.smac-tab-bar {
+  background: var(--smac-card-header);
+}
+
+.smac-tab-bar .oj-tabbar-item-label,
+.smac-tab-bar a {
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+.smac-tab-body {
+  padding: 10px 14px 14px 14px;
+  overflow-x: auto; /* long table scrolls inside the card, not the page */
+}
+/* SMAC Payment Add Edit - Child Tab Card - End */
+
+/* ========================================================================================================== */
+/* SMAC Payment Add Edit - Table Header Bar - Start */
+/* ========================================================================================================== */
+.table-header-bar {
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.table-btn-gap {
+  gap: 8px;
+}
+
+.save-first-hint {
+  color: #8a6d00;
+  font-size: 0.85rem;
+  margin-right: auto;
+}
+
+.table-header-bar oj-button.oj-button-full-chrome.oj-enabled .oj-button-button,
+.paging-bar oj-button.oj-button-full-chrome.oj-enabled .oj-button-button {
+  background-color: var(--smac-btn-bg) !important;
+  border-color: var(--smac-btn-bg) !important;
+}
+
+.table-header-bar oj-button.oj-button-full-chrome .oj-button-text,
+.paging-bar oj-button.oj-button-full-chrome .oj-button-text {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.table-header-bar oj-button.oj-button-full-chrome.oj-disabled .oj-button-button,
+.paging-bar oj-button.oj-button-full-chrome.oj-disabled .oj-button-button {
+  background-color: var(--smac-btn-disabled) !important;
+  border-color: var(--smac-btn-disabled) !important;
+}
+/* SMAC Payment Add Edit - Table Header Bar - End */
+
+/* ========================================================================================================== */
+/* SMAC Payment Add Edit - Line Table - Start */
+/* ========================================================================================================== */
+.payment-dtl-table {
+  width: 100%;
+  border: 1px solid #d6dfe2;
+  border-radius: 6px;
+}
+
+.payment-dtl-table .oj-table-column-header-cell,
+.payment-dtl-table .oj-table-header-cell {
+  background-color: var(--smac-card-header) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+.payment-dtl-table .oj-table-column-header-text {
+  color: #ffffff !important;
+}
+
+.payment-dtl-table .oj-table-footer-cell {
+  background-color: var(--smac-paging-bg);
+  font-weight: 700;
+}
+
+.amount-total {
+  text-align: end;
+  font-weight: 700;
+  color: var(--smac-card-header);
+}
+
+.delete-icon {
+  color: #c74634;
+}
+/* SMAC Payment Add Edit - Line Table - End */
+
+/* ========================================================================================================== */
+/* SMAC Payment Add Edit - Paging Bar (grouped Prev | text | Next) - Start */
+/* ========================================================================================================== */
+.paging-bar {
+  margin-top: 12px;
+}
+
+.smac-paging-group {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--smac-card-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.smac-paging-group oj-button .oj-button-button {
+  border-radius: 0 !important;
+  height: 100%;
+}
+
+.smac-paging-text {
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  background: var(--smac-paging-bg);
+  color: var(--smac-card-header);
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* SMAC Payment Add Edit - Paging Bar - End */
+
+/* ========================================================================================================== */
+/* SMAC Payment Add Edit - Line Dialog - Start */
+/* ========================================================================================================== */
+#paymentDtlDialog {
+  width: 480px;
+  max-width: 95vw;
+}
+
+#paymentDtlDialog .amount-input input {
+  text-align: right;
+}
+/* SMAC Payment Add Edit - Line Dialog - End */
