@@ -6,7 +6,8 @@
 
 ## How this checklist works (v3 – no tick boxes)
 - **Claude fills every line** with the proposed value. The user does **not** tick anything.
-- The user **reviews**, corrects any line in chat, then replies **"approved"**. Only then does code generation start.
+- The user **reviews**, corrects any line in chat, then replies **"approved"**.
+- After "approved", Claude sends the **HTML review checklist** (what will be generated: columns, buttons, events, chains, listeners, assumptions, test list) BEFORE any code. The user marks OK / Change / Missing with comments. Only after the user confirms it does code generation start. See `05_Delivery_Format_Guardrail.md`.
 - Each line carries one tag:
 
 | Tag | Meaning |
