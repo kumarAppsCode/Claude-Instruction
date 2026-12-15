@@ -12,6 +12,7 @@ VBCS_Master_Framework/
 ├─ 02_Development_Checklist.md                          Step-2 checklist (v3, no tick boxes, 22 sections)
 ├─ 03_Application_Mapping.md                            rule ↔ VBCS / VBS / OIC / ORDS / APEX / SQL
 ├─ 04_Code_Mapping.md                                   reference file ↔ source code ↔ where / when (v3)
+├─ 05_Delivery_Format_Guardrail.md                      review checklist BEFORE code, single JS file, all-in-page-JSON (v1)
 └─ reference/
    ├─ application-level/
    │  ├─ R01_AppModule_Encryption_Helpers.md            AppModule JS (encryption, loaders, helpers)
