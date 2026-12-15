@@ -1,0 +1,706 @@
+/**
+ * SMAC Payment Page Theme - based on the CIC Invoice theme
+ * Color: #1e4655
+ * Clean CSS without Smart Search specific styles
+ */
+ 
+/* ========================================================================================================== */
+/* Root Variables - Start */
+/* ========================================================================================================== */
+
+:root {
+  --oj-text-field-border-width: 0px !important;
+  /* --user-primary-color: #01474d; */
+  --user-primary-color:#1e4655;
+  --oj-button-height: 2rem;
+}
+
+/* Root Variables - End */
+
+
+/* Smart Search */
+.oj-ux-ico-search:before {
+  content: '\f345' !important;
+  color: white;
+}
+
+
+/* .oj-ux-ico-reset:before {
+  content: '\f92f';
+  color: white;
+}
+#createBtn .oj-ux-ico-plus:before {
+  content: '\f320';
+  color: white;
+}
+.oj-ux-ico-export-excel-data:before {
+  content: '\f93c';
+  color: rgb(0, 0, 0);
+} */
+/* Smart search end */
+
+
+.oj-filepicker-disabled, .oj-filepicker-dropzone {
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    border-radius: var(--oj-file-picker-border-radius);
+    padding: 0.1rem !important;
+    border-style: dashed;
+    border-width: var(--oj-file-picker-border-width);
+    height: 100%;
+}
+
+/* ========================================================================================================== */
+/* Page Container Fit - Start */
+/* ========================================================================================================== */
+
+.oj-sp-public-primary-content-container {
+    min-height: fit-content !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    box-sizing: border-box !important;
+}
+
+/* Page Container Fit - End */
+
+
+/* ========================================================================================================== */
+/* Button Enable Style - Start */
+/* ========================================================================================================== */
+
+.oj-button.oj-default.oj-button-outlined-chrome .oj-button-button {
+    background-color: #1e4655 !important;
+    color: white !important;
+}
+
+/* ONLY style default and focus states - NOT disabled */
+.oj-button-toggle.oj-default.oj-button-outlined-chrome, 
+.oj-button-toggle.oj-focus-only.oj-button-outlined-chrome, 
+.oj-button.oj-default.oj-button-outlined-chrome .oj-button-button, 
+.oj-button.oj-focus-only.oj-button-outlined-chrome .oj-button-button {
+    border-color: var(--oj-button-outlined-chrome-border-color);
+    background-image: none;
+    background-color: #1e4655 !important;
+    color: white !important;
+}
+
+/* Button Enable Style - End */
+
+
+
+/* ========================================================================================================== */
+/* Button Disabled Style - Start */
+/* ========================================================================================================== */
+
+/* Disabled buttons - keep dark teal but with reduced opacity */
+.oj-button-toggle.oj-disabled.oj-button-outlined-chrome, 
+.oj-button.oj-disabled.oj-button-outlined-chrome .oj-button-button {
+    cursor: not-allowed !important;
+    opacity: 0.4 !important;
+    background-color: #1e4655 !important;
+    color: white !important;
+    border-color: #1e4655 !important;
+    background-image: none !important;
+}
+
+/* Prevent hover effect on disabled buttons */
+.oj-button.oj-disabled.oj-button-outlined-chrome .oj-button-button:hover {
+    background-color: #1e4655 !important;
+    color: white !important;
+    cursor: not-allowed !important;
+}
+
+/* Disabled button icons stay white */
+.oj-button.oj-disabled .oj-ux-ico-back:before,
+.oj-button.oj-disabled .oj-ux-ico-forward-next:before,
+.oj-button.oj-disabled .oj-ux-ico-plus:before,
+.oj-button.oj-disabled .oj-ux-ico-reset:before,
+.oj-button.oj-disabled .oj-ux-ico-refresh:before,
+.oj-button.oj-disabled .oj-ux-ico-export-excel-data:before {
+    color: white !important;
+}
+
+/* Button Disabled Style - End */
+
+/* ========================================================================================================== */
+/* Button Hover Style - Start */
+/* ========================================================================================================== */
+
+.oj-button.oj-default.oj-button-outlined-chrome .oj-button-button:hover,
+.oj-button.oj-focus-only.oj-button-outlined-chrome .oj-button-button:hover,
+.oj-button.oj-hover.oj-button-outlined-chrome .oj-button-button {
+    background-color: #01585f !important;
+    color: white !important;
+}
+
+/* Button Hover Style - End */
+
+
+/* ========================================================================================================== */
+/* Button Disabled Style - Start */
+/* ========================================================================================================== */
+/* diable no edit button */
+.oj-button-toggle.oj-disabled, 
+.oj-button.oj-disabled .oj-button-button {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Button Disabled Style - End */
+
+
+/* ========================================================================================================== */
+/* Button Active and Focus State - Start */
+/* ========================================================================================================== */
+
+.oj-button.oj-active.oj-button-outlined-chrome .oj-button-button,
+.oj-button.oj-default.oj-button-outlined-chrome .oj-button-button:active,
+.oj-button.oj-focus.oj-button-outlined-chrome .oj-button-button {
+    background-color: #1e4655 !important;
+    color: white !important;
+}
+
+/* Button Active and Focus State - End */
+
+
+/* ========================================================================================================== */
+/* Button Specific ID Overrides - Start */
+/* ========================================================================================================== */
+
+#searchBtn .oj-button-button:hover,
+#createBtn .oj-button-button:hover,
+#resetBtn .oj-button-button:hover,
+#refreshBtn .oj-button-button:hover,
+#exportBtn .oj-button-button:hover,
+#preBtn .oj-button-button:hover,
+#nxtBtn .oj-button-button:hover,
+#nextBtn .oj-button-button:hover {
+    background-color: #01585f !important;
+    color: white !important;
+}
+
+/* Button Specific ID Overrides - End */
+
+
+/* ========================================================================================================== */
+/* Button Icons Color - Start */
+/* ========================================================================================================== */
+
+.oj-ux-ico-plus:before {
+  content: '\f320';
+  color: white !important;
+}
+
+.oj-ux-ico-reset:before {
+  content: '\f92f';
+  color: white !important;
+}
+
+.oj-ux-ico-refresh:before {
+  content: '\f32f';
+  color: white !important;
+}
+
+.oj-ux-ico-export-excel-data:before {
+  content: '\f93c';
+  color: white !important;
+}
+
+.oj-ux-ico-back:before {
+  content: '\f139';
+  color: white !important;
+}
+
+.oj-ux-ico-forward-next:before {
+  content: '\f61f';
+  color: white !important;
+}
+
+/* Button Icons Color - End */
+
+
+/* ========================================================================================================== */
+/* Table Structure - Start */
+/* ========================================================================================================== */
+
+.oj-table {
+    position: relative;
+    line-height: normal;
+    min-width: 240px;
+    min-height: auto;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+}
+
+/* Table Structure - End */
+
+
+/* ========================================================================================================== */
+/* Table Header Style - Start */
+/* ========================================================================================================== */
+
+.oj-table-column-header-cell {
+    color: white;
+    background-color: #1e4655;
+    font-weight: bold;
+    border-color: #ededed;
+}
+
+.oj-table-column-header {
+    font-size: initial;
+    position: relative;
+    float: none;
+    text-overflow: inherit;
+    overflow: inherit;
+    white-space: normal;
+    display: inline-flex;
+    align-items: center;
+    font-weight: bold;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Table Header Style - End */
+
+
+/* ========================================================================================================== */
+/* Table Header Text Wrapping Prevention - Start */
+/* CRITICAL: Prevents header text from breaking into multiple lines */
+/* ========================================================================================================== */
+
+.oj-table th,
+.oj-table-column-header-cell,
+.oj-table-column-header,
+.oj-table-column-header *,
+oj-table .oj-table-column-header-cell,
+.oj-table .oj-table-column-header {
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    flex-wrap: nowrap !important;
+}
+
+/* Table Header Text Wrapping Prevention - End */
+
+
+/* ========================================================================================================== */
+/* Table Body Row Style - Start */
+/* ========================================================================================================== */
+
+.oj-table-body-row {
+    height: auto !important;
+    min-height: 0rem !important;
+    font-size: 12px;
+    font-weight: medium;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Table Body Row Style - End */
+
+
+/* ========================================================================================================== */
+/* Table Data Cell Style - Start */
+/* ========================================================================================================== */
+
+.oj-table .oj-table-data-cell {
+    height: 20px !important;
+    min-height: 20px !important;
+    padding: 2px 6px !important;
+    line-height: 16px !important;
+    font-size: 12px !important;
+}
+
+/* Table Data Cell Style - End */
+
+
+/* ========================================================================================================== */
+/* Table Row Hover Effect - Start */
+/* ========================================================================================================== */
+
+.oj-table-data-row:hover {
+    background-color: rgba(1, 71, 77, 0.05);
+}
+
+/* Table Row Hover Effect - End */
+
+
+/* ========================================================================================================== */
+/* Table Action Column Style - Start */
+/* ========================================================================================================== */
+
+.oj-button-sm {
+    height: 33px !important;
+}
+
+.oj-ux-ico-edit:before {
+    color: black !important;
+}
+
+.oj-ux-ico-trash:before {
+    color: #dc3545 !important;
+}
+
+/* Table Action Column Style - End */
+
+
+/* ========================================================================================================== */
+/* Pagination Display Style - Start */
+/* ========================================================================================================== */
+
+.pagination-text-area {
+    border: 1px solid #1e4655 !important;
+    background-color: #f0f8f9 !important;
+}
+
+/* Pagination Display Style - End */
+
+
+/* ========================================================================================================== */
+/* Pagination Button Style - Start */
+/* ========================================================================================================== */
+
+#preBtn[disabled],
+#nxtBtn[disabled],
+#nextBtn[disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* Pagination Button Style - End */
+
+
+/* ========================================================================================================== */
+/* Input Field Style - Start */
+/* ========================================================================================================== */
+
+.oj-combobox.oj-disabled .oj-combobox-choice, .oj-combobox.oj-disabled input {
+    color: #161513  !important;
+    border-color: var(--oj-text-field-border-color-disabled);
+}
+
+.oj-text-field .oj-text-field-container {
+    position: relative;
+    box-sizing: border-box;
+    border-style: solid;
+    transition: border-color .1s linear;
+    border-color: var(--oj-text-field-border-color);
+    border-width: var(--oj-text-field-border-width);
+    border-radius: var(--oj-text-field-border-radius);
+    background-color: var(--oj-text-field-bg-color);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    overflow: hidden;
+    height: var(--oj-text-field-height);
+    border: solid 1px grey;
+    font-size: 12px;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Input Field Style - End */
+
+
+/* ========================================================================================================== */
+/* Input Field Readonly Style - Start */
+/* ========================================================================================================== */
+
+.oj-text-field-readonly {
+    min-height: 0;
+    font-size: 12px !important;
+    /* font-weight: bold !important; */
+}
+
+.oj-text-field.oj-read-only .oj-text-field-container {
+    border-width: var(--oj-text-field-border-width);
+    background-color: transparent;
+    height: var(--oj-text-field-height);
+    padding: 3px;
+    min-height: 1rem;
+}
+
+/* Input Field Readonly Style - End */
+
+
+/* ========================================================================================================== */
+/* Input Field Disabled Style - Start */
+/* ========================================================================================================== */
+
+.oj-text-field.oj-disabled .oj-text-field-input {
+    /* color: black;
+    background-color: #dedcde; */
+    color: black;
+    /* background-color: #fffaff; */
+	  background-color: #eaeaea !important;
+    font-size: 13px;
+}
+
+.oj-text-field.oj-disabled .oj-text-field-container {
+    border-color: var(--oj-text-field-border-color-disabled);
+    background-color: #f6f6f6;
+    border: solid 1px #171616;
+}
+
+/* Input Field Disabled Style - End */
+
+
+/* ========================================================================================================== */
+/* Date Picker Style - Start */
+/* ========================================================================================================== */
+
+.oj-inputdate-input {
+    font-size: 12px !important;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Date Picker Style - End */
+
+
+/* ========================================================================================================== */
+/* Select Single (Dropdown) Style - Start */
+/* ========================================================================================================== */
+
+.oj-select-single .oj-select-choice {
+    font-size: 12px !important;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Select Single (Dropdown) Style - End */
+
+
+/* ========================================================================================================== */
+/* Dialog Style - Start */
+/* ========================================================================================================== */
+
+.oj-dialog .oj-dialog-header {
+    background-color: #1e4655;
+    color: white;
+    font-weight: bold;
+}
+
+.oj-dialog .oj-dialog-header .oj-dialog-title {
+    color: white;
+}
+
+.oj-dialog .oj-fwk-icon {
+    color: white;
+    margin-top: 1rem;
+}
+
+.oj-dialog .oj-fwk-icon:before {
+    color: white;
+}
+
+/* Dialog Style - End */
+
+
+/* ========================================================================================================== */
+/* Form Layout Style - Start */
+/* ========================================================================================================== */
+
+.oj-form-layout .oj-formlayout-labels-inline .oj-label {
+    color: #495057;
+    font-weight: 500;
+}
+
+/* Form Layout Style - End */
+
+
+/* ========================================================================================================== */
+/* Collapsible Section Style - Start */
+/* ========================================================================================================== */
+
+.oj-collapsible-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Collapsible Section Style - End */
+
+
+/* ========================================================================================================== */
+/* Panel Style - Start */
+/* ========================================================================================================== */
+
+.oj-panel.oj-panel-shadow-md {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.oj-panel.oj-selected {
+    border-left: 4px solid #1e4655;
+}
+
+/* Panel Style - End */
+
+
+/* ========================================================================================================== */
+/* Responsive Design - Mobile - Start */
+/* ========================================================================================================== */
+
+@media (max-width: 768px) {
+    .oj-table {
+        font-size: 0.875rem;
+    }
+    
+    .oj-button-md {
+        font-size: 0.875rem;
+    }
+    
+    .oj-form-layout[max-columns="3"] {
+        max-columns: 1;
+    }
+}
+
+/* Responsive Design - Mobile - End */
+
+
+/* ========================================================================================================== */
+/* Print Styles - Start */
+/* ========================================================================================================== */
+
+@media print {
+    .oj-button,
+    .pagination-section {
+        display: none !important;
+    }
+    
+    .oj-table {
+        width: 100%;
+        font-size: 10pt;
+    }
+    
+    .oj-collapsible {
+        border: 1px solid #000;
+        break-inside: avoid;
+    }
+}
+
+/* Print Styles - End */
+
+
+/* ========================================================================================================== */
+/* Dialog Form Compact Spacing - ENHANCED VERSION - Start */
+/* ========================================================================================================== */
+
+/* CRITICAL: Override Oracle JET default form spacing with higher specificity */
+
+/* Target all form layouts - most aggressive approach */
+.oj-form-layout .oj-flex > .oj-flex-item,
+.oj-formlayout-inline-label .oj-flex > .oj-flex-item {
+    padding: 2px 4px !important;
+    margin-bottom: 0.2rem !important;
+}
+
+/* Target dialog-specific form layouts with even higher specificity */
+.oj-dialog .oj-form-layout .oj-flex > .oj-flex-item,
+.oj-dialog .oj-formlayout-inline-label .oj-flex > .oj-flex-item {
+    padding: 1px 4px !important;
+    margin-bottom: 0.1rem !important;
+}
+
+/* Reduce form control assistance container height - CRITICAL */
+.oj-form-control .oj-user-assistance-inline-container,
+.oj-form-control:not(.oj-read-only):not(.oj-disabled) .oj-user-assistance-inline-container.oj-efficient, 
+.oj-form.oj-enabled .oj-user-assistance-inline-container.oj-efficient {
+    min-height: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Target all flex items in forms - universal approach */
+.oj-form > .oj-flex > .oj-flex-item:not(.oj-formlayout-nested-formlayout):not(.oj-formlayout-nested-labelvalue) {
+    padding: 2px 4px !important;
+    margin: 0 !important;
+}
+
+/* Readonly text field compact styling - multiple selectors */
+.oj-text-field.oj-read-only .oj-text-field-container,
+.oj-dialog .oj-text-field.oj-read-only .oj-text-field-container {
+    min-height: 1.3rem !important;
+    height: 1.3rem !important;
+    padding: 2px 4px !important;
+    margin: 0 !important;
+}
+
+/* Readonly text field input itself */
+.oj-text-field.oj-read-only .oj-text-field-input {
+    min-height: 1.2rem !important;
+    height: 1.2rem !important;
+    line-height: 1.2rem !important;
+}
+
+/* Readonly date field compact styling - multiple selectors */
+.oj-inputdate.oj-read-only .oj-inputdate-input,
+.oj-dialog .oj-inputdate.oj-read-only .oj-inputdate-input {
+    min-height: 1.3rem !important;
+    height: 1.3rem !important;
+    padding: 2px 4px !important;
+}
+
+.oj-inputdate.oj-read-only .oj-inputdate-date-input,
+.oj-dialog .oj-inputdate.oj-read-only .oj-inputdate-date-input {
+    min-height: 1.2rem !important;
+    height: 1.2rem !important;
+    line-height: 1.2rem !important;
+}
+
+/* Remove any bottom margins from form controls */
+.oj-form-layout .oj-form-control,
+.oj-dialog .oj-form-layout .oj-form-control {
+    margin-bottom: 0 !important;
+}
+
+/* Compact dialog form class - if applied */
+.compact-dialog-form .oj-flex-item {
+    padding: 1px 4px !important;
+    margin-bottom: 0 !important;
+}
+
+/* Remove label wrapper spacing */
+.oj-form-layout .oj-label-wrapper {
+    margin-bottom: 0 !important;
+}
+
+/* Dialog Form Compact Spacing - ENHANCED VERSION - End */
+
+
+
+/* ========================================================================================================== */
+/* Custom Utility Classes - Start */
+/* ========================================================================================================== */
+
+.custom-button-align {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Custom Utility Classes - End */
+
+/* ========================================================================================================== */
+/* SMAC Additions - Start */
+/* ========================================================================================================== */
+
+.oj-ux-ico-oracle-o::before {
+    content: '\f345';
+    color: rgb(255, 255, 255);
+}
+
+.smac-status-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background-color: #e6f1f2;
+    color: #1e4655;
+    border: 1px solid #1e4655;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.wd200 {
+    width: 200px;
+}
+
+/* SMAC Additions - End */
