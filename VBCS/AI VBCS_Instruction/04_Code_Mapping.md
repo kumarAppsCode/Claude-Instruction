@@ -31,6 +31,7 @@ All source files below were uploaded as samples of ONE application. Names in the
 | R10 | `15_Cancel_Button` (+ `15a` Ok, `15b` Cancel), `22a_Delete_Button_Ok`, `22b_Delete_Button_Cancel`, `18_pending_with_` (+ `18a` Close), `19_about_Button_in_table` (+ `19a` Close) | Page → chains | Any dialog flow: Open / Ok / Cancel are separate chains | endpoint + payload variable names only |
 | R11 | `onExportAC.js` → **use guardrail §8** | Page → chain | Excel export honouring date filters, `#downloadProgressDialog` | `COLUMN_DEFINITIONS`, endpoint, sheet / file name |
 | R12 | `attachment.txt` (ExcelJS tanker export, `b2ad3785`) | Page → chain | OPTIONAL styled export – needs your decision | everything |
+| R10B | Search review (corrections) | Page JSON / HTML / JS / chains | **Every Smart Search list page – read with R06–R10; wins over R06–R10 where they differ** (one page JSON with eventListeners and css imports, wired events, About column, Create saves header, `toggleDialogSafe`, try/catch/finally, cross-check before delivery) | endpoint ids, columns, `searchObj` fields |
 | – | `filterCriterionListener` + `<app>searchconfig.json` + `searchContext` | Page → chain / `resources/data` / Page JSON | Every Smart Search page – delivered one by one (guardrail §5) | filters, tags, `searchObj` fields |
 ## 3b. Page level – Add / Edit (oj-sp-advanced-create-edit)
 | Ref | Source | Configured in | When | Change per app |
@@ -54,7 +55,7 @@ All source files below were uploaded as samples of ONE application. Names in the
 | Situation | Go to |
 |---|---|
 | New app, first day | MAIN §3, R01–R04, checklist v3 |
-| New Smart Search list page | Guardrail (whole file) → R06 → R07 → R08 → R09 → R10 → guardrail §8 |
+| New Smart Search list page | Guardrail (whole file) → R06 → R07 → R08 → R09 → R10 → **R10B** (corrections, wins) → guardrail §8 |
 | Add a confirm dialog | MAIN §7.2, R10 (copy Ok / Cancel, change endpoint) |
 | New LOV / SDP | Guardrail §2 (endpoint + fetchChain) |
 | Smart Search filter not working | Guardrail §5 mapping table |
@@ -72,3 +73,4 @@ All source files below were uploaded as samples of ONE application. Names in the
 ## Changelog
 - 2026-12-14 – v3.1: R18D row and Add / Edit decision aids added.
 - 2026-12-08 – v3: guardrail added to R04 / R07 / Smart Search rows; R03 without `authCodeAc`; R08 / R11 / R01 overrides; filterCriterionListener row; decision aids updated.
+- 2026-12-16 – v3.2: R10B Smart Search corrections guardrail added (R06–R10 review of the SMAC Request Search page).
