@@ -175,7 +175,8 @@ const responseSup = await Actions.callRest(context, {
 
 ## 20. Approval
 - User reviewed and corrected the lines above in chat
-- User replied **"approved"** → code generation starts
+- User replied **"approved"** → Claude sends the HTML review checklist (before code)
+- User confirmed the HTML review checklist → code generation starts
 
 ---
 
