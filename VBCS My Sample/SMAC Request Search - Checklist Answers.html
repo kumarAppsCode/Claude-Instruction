@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMAC Request Search - Checklist Answers</title>
+<meta name="claude:search" content="A short answer form for the SMAC request search page checklist. Each open question has a dropdown, radio buttons, checkboxes or a text field with a proposed answer preselected. A Copy answers button builds one text block to paste back into the chat. Also known as a checklist review form.">
+<style>
+:root{--c:#01474d;--bg:#f6f8f8;--card:#fff;--t:#1d2b2c;--m:#5b6b6c;--b:#d5dede}
+@media(prefers-color-scheme:dark){:root{--bg:#121a1a;--card:#1b2626;--t:#e6eeee;--m:#9fb1b1;--b:#2f4040}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+header{background:var(--c);color:#fff;padding:16px 20px}header h1{margin:0;font-size:18px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:860px;margin:0 auto;padding:16px}
+.q{background:var(--card);border:1px solid var(--b);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+.q h3{margin:0 0 2px;font-size:14px}.q .n{color:var(--c);font-weight:700;margin-right:6px}
+.q .h{color:var(--m);font-size:12.5px;margin:0 0 8px}
+label.o{display:inline-flex;align-items:center;gap:6px;margin:2px 14px 2px 0;cursor:pointer}
+input[type=text],select,textarea{width:100%;max-width:520px;padding:6px 8px;border:1px solid var(--b);border-radius:6px;background:var(--bg);color:var(--t);font:inherit}
+textarea{min-height:60px}
+.sec{margin:18px 0 8px;font-weight:700;color:var(--c);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+.bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--b);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{background:var(--c);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.s{background:transparent;color:var(--c);border:1px solid var(--c)}
+#out{display:none;max-width:860px;margin:10px auto;padding:0 16px}#out textarea{max-width:none;min-height:260px;font-family:ui-monospace,monospace;font-size:12.5px}
+#msg{color:var(--m);font-size:12.5px}
+</style>
+</head>
+<body>
+<header><h1>SMAC Request Search Page - checklist answers</h1><p>Proposed answers are preselected. Change only what is wrong, then click Copy answers and paste the result in the chat.</p></header>
+<main id="f"></main>
+<div id="out"><textarea id="ot" readonly></textarea></div>
+<div class="bar">
+  <label class="o"><input type="checkbox" id="appr"> Checklist approved with these answers</label>
+  <button id="cp">Copy answers</button><button class="s" id="sh">Show text</button><span id="msg"></span>
+</div>
+<script>
+// Question definitions: t=type (r radio, c checkbox group, x text, a textarea), k=key, d=default
+var Q=[
+{s:"Pages"},
+{k:"search_page",n:1,q:"Search page name",h:"Which page do I fill?",t:"r",o:["New page: smac-request-search-page","Existing page: smac-start"],d:0},
+{k:"addedit_page",n:2,q:"Add/Edit page name (navigation target)",t:"x",d:"smac-request-addedit-page"},
+{s:"Access and headers"},
+{k:"supplier",n:3,q:"Supplier vs employee",h:"How should p_supplier_id and p_requester_guid be sent?",t:"r",o:["Supplier: p_supplier_id = own vendor_id; employee: 0 (all) with supplier filter","Supplier sees own only, employee sees all, no supplier filter","Other (write below)"],d:0},
+{k:"supplier_note",q:"Other / extra rule for access",t:"x",d:""},
+{k:"entity_type",n:4,q:"entityType constant value for request search",t:"x",d:"",ph:"e.g. the entity-type string"},
+{s:"Endpoints"},
+{k:"ep_search",n:5,q:"Search endpoint id",t:"x",d:"site_SmacApplication:ords/postRequestSearch"},
+{k:"ep_delete",q:"Delete endpoint id (path /smacrequest/process)",h:"OpenAPI names it postPaymentProcess; looks swapped with /smacpayment/process",t:"x",d:"site_SmacApplication:ords/postPaymentProcess"},
+{k:"status_code",n:6,q:"Search response returns status_code and status_name?",t:"r",o:["Yes","No - needs a change in the procedure","Not sure"],d:0},
+{k:"status_codes",q:"Status codes used by SMAC",t:"c",o:["DRA","PEN","APR","REJ","RIA","RIM","RPA","CAN","WR"],d:[0,1,2,3,4,5,6,7,8]},
+{k:"pending_field",n:7,q:"Pending With field name in HDR response",h:"Not in the sample you sent",t:"x",d:"pending_with"},
+{k:"docstatus_param",n:8,q:"Document status LOV: searchVal is sent as",t:"r",o:["Header (OpenAPI)","Query parameter (your SQL)"],d:0},
+{s:"Filters and table"},
+{k:"reqtype",n:9,q:"Request type filter (p_smac_request_type)",t:"r",o:["Fixed values","Lookup type code","No filter"],d:0},
+{k:"reqtype_val",q:"Values or lookup type code",t:"x",d:"New, Renewal"},
+{k:"daterange",n:10,q:"Default date range",t:"r",o:["Last 2 months","Last 6 months","Current month","No default"],d:0},
+{k:"edit_all",n:11,q:"Edit icon shown for",t:"r",o:["All statuses (read-only when not editable)","Editable statuses only"],d:0},
+{k:"reqtype_col",q:"Show Request Type as a table column?",t:"r",o:["Yes","No"],d:0},
+{k:"noint",q:"No integration (no hyperlink / error popup) and no About column - OK?",t:"r",o:["Yes, OK","No, I need them"],d:0},
+{s:"Create and Delete"},
+{k:"create_fields",n:12,q:"Create popup fields",t:"c",o:["Material category (LOV from getSupMaterial)","Payment reference number","Other"],d:[0]},
+{k:"create_hdr",q:"Does getSupMaterial return smac_payment_hdr_id?",t:"r",o:["Yes","No - needs adding","Not sure"],d:2},
+{k:"create_who",q:"Create button visible to",t:"r",o:["Suppliers only","Everyone"],d:0},
+{k:"del_status",n:13,q:"Delete allowed for statuses",t:"c",o:["DRA","REJ","WR","Other"],d:[0]},
+{k:"del_entity",q:"Delete: x-entity-type value",t:"x",d:"",ph:"e.g. HDR"},
+{k:"del_payload",q:"Delete: payload fields",t:"x",d:"smac_hdr_id, object_version_number"},
+{s:"Other"},
+{k:"colour",n:14,q:"Theme colour",t:"r",o:["#01474d (baseline)","Other"],d:0},
+{k:"colour_other",q:"Other colour",t:"x",d:""},
+{k:"notes",q:"Anything else / corrections to checklist lines",h:"Paste the searchconfig.json sample in the chat separately.",t:"a",d:""}
+];
+var f=document.getElementById('f');
+Q.forEach(function(x,i){
+  if(x.s){f.insertAdjacentHTML('beforeend','<div class="sec">'+x.s+'</div>');return;}
+  var d=document.createElement('div');d.className='q';
+  var h='<h3>'+(x.n?'<span class="n">'+x.n+'</span>':'')+x.q+'</h3>'+(x.h?'<p class="h">'+x.h+'</p>':'');
+  if(x.t==='x')h+='<input type="text" id="'+x.k+'" value="'+x.d+'" placeholder="'+(x.ph||'')+'">';
+  else if(x.t==='a')h+='<textarea id="'+x.k+'"></textarea>';
+  else x.o.forEach(function(o,j){
+    var chk=x.t==='r'?(x.d===j):(x.d.indexOf(j)>-1);
+    h+='<label class="o"><input type="'+(x.t==='r'?'radio':'checkbox')+'" name="'+x.k+'" value="'+o+'"'+(chk?' checked':'')+'> '+o+'</label>';
+  });
+  d.innerHTML=h;f.appendChild(d);
+});
+function build(){
+  var L=[document.getElementById('appr').checked?'approved':'NOT YET APPROVED','SMAC Request Search - answers',''];
+  Q.forEach(function(x){
+    if(x.s||!x.k)return;
+    var v;
+    if(x.t==='x'||x.t==='a')v=document.getElementById(x.k).value.trim();
+    else if(x.t==='r'){var r=document.querySelector('input[name="'+x.k+'"]:checked');v=r?r.value:'';}
+    else v=Array.prototype.map.call(document.querySelectorAll('input[name="'+x.k+'"]:checked'),function(e){return e.value}).join(', ');
+    L.push((x.n?x.n+'. ':'- ')+x.q+': '+(v||'(blank)'));
+  });
+  return L.join('\n');
+}
+var msg=document.getElementById('msg'),ot=document.getElementById('ot');
+document.getElementById('sh').onclick=function(){ot.value=build();document.getElementById('out').style.display='block';ot.select();};
+document.getElementById('cp').onclick=function(){
+  var t=build();ot.value=t;
+  try{navigator.clipboard.writeText(t).then(function(){msg.textContent='Copied. Paste it in the chat.';},function(){fb();});}catch(e){fb();}
+  function fb(){document.getElementById('out').style.display='block';ot.select();msg.textContent='Copy blocked: select the text below and copy it.';}
+};
+</script>
+</body>
+</html>
