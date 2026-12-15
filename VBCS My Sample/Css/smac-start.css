@@ -1,0 +1,28 @@
+/* ========================================================================================================== */
+/* SMAC Request Search - Page Overrides - Start */
+/* Theme #01474d comes from the application CSS (R04). Only page-specific rules are listed here. */
+/* ========================================================================================================== */
+.pagination-text-area {
+  font-size: 14px;
+  font-weight: 500;
+  background-color: #f8f9fa;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+/* centre the text inside the read-only input (it was sitting at the top of the box) */
+.pagination-text-area .oj-text-field-container,
+.pagination-text-area .oj-text-field-middle {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+.pagination-text-area input.oj-text-field-input {
+  text-align: center;
+  line-height: 40px;
+  height: 40px;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+}
+/* SMAC Request Search - Page Overrides - End */
