@@ -57,7 +57,7 @@ All source files below were uploaded as samples of ONE application. Names in the
 | New app, first day | MAIN §3, R01–R04, checklist v3 |
 | New Smart Search list page | Guardrail (whole file) → R06 → R07 → R08 → R09 → R10 → **R10B** (corrections, wins) → guardrail §8 |
 | Add a confirm dialog | MAIN §7.2, R10 (copy Ok / Cancel, change endpoint) |
-| New LOV / SDP | Guardrail §2 (endpoint + fetchChain) |
+| New LOV / SDP | Guardrail §2 (endpoint + fetchChain) fetch chain pattern: R18D C17 |
 | Smart Search filter not working | Guardrail §5 mapping table |
 | New table with CRUD from VBCS | R14 (simple) or R15 (header + detail), then R17 |
 | Need a document reference number | R13 |
