@@ -71,30 +71,51 @@ Every SDP variable must contain **`endpoint`** (it was missing in generated code
 
 Validation before delivery: for every SDP check that **(a)** `endpoint` exists and matches that LOV's own endpoint, **(b)** a chain with the `fetchChain` name is delivered, **(c)** `responseType` has a type and `@decorators` entry in Page JSON.
 
-**Fetch chain – TEMPLATE (⚠ CHECK THIS until the user provides a sample):**
+**Fetch chain – CONFIRMED SAMPLE (getMaterialFetch):**
 ```javascript
-// getStatusFetch - Start
-async run(context, { configuration }) {
-  const { $page, $flow, $application, $constants, $variables } = context;
-  try {
-    const callRestResult = await Actions.callRest(context, {
-      endpoint: 'site_SmacApplication:ords/getMaterial',
-      responseType: 'getStatusResponse',
-      hookHandler: configuration.hookHandler,
-      requestType: 'json',
-    });
-    return callRestResult;
-  } catch (error) {
-    await Actions.fireNotificationEvent(context, {
-      summary: 'Unable to load list values',
-      message: (error && error.message) || 'Unexpected error',
-      type: 'error',
-      displayMode: 'transient',
-    });
-    throw error;
+define(['vb/action/actionChain', 'vb/action/actions', 'vb/action/actionUtils'], (ActionChain, Actions, ActionUtils) => {
+  'use strict';
+
+  class get<Lov>Fetch extends ActionChain {
+    /**
+     * fetchChain of get<Lov>ListSDP (guardrail §2, R18 §11.4).
+     * @param {Object} context
+     * @param {Object} params
+     * @param {{hookHandler:'vb/RestHookHandler'}} params.configuration
+     */
+    async run(context, { configuration }) {
+      const { $page, $flow, $application, $constants, $variables } = context;
+
+      // get<Lov>Fetch - Start
+      try {
+        const fetchOptions = configuration.hookHandler.context.fetchOptions || {};
+        const text = fetchOptions.filterCriterion ? fetchOptions.filterCriterion.text : '';
+
+        const callRestResult = await Actions.callRest(context, {
+          endpoint: '<ExtensionID>:ords/get<Lov>',
+          responseType: 'get<Lov>Response',
+          hookHandler: configuration.hookHandler,
+          requestType: 'json',
+          // dependent LOV only: headers: { 'x-<name>': $variables.<hdrVar>.<field> },
+          ...(text ? { uriParams: { searchVal: text } } : {}),
+        });
+
+        return callRestResult;
+      } catch (error) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Unable to load <lov>',
+          message: (error && error.message) || 'Unexpected error',
+          type: 'error',
+          displayMode: 'transient',
+        });
+        throw error;
+      }
+      // get<Lov>Fetch - End
+    }
   }
-}
-// getStatusFetch - End
+
+  return get<Lov>Fetch;
+});
 ```
 
 ---
