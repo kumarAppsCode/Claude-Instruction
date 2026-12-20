@@ -25,7 +25,7 @@ If this file and R18A (+ pattern files) / R18B differ on markup or chain code, *
 | **S1** | `base_code_v1` | CIC Supplier Invoice | Section panels + tabs | JS toolbar (`getToolBarNew`), dispatcher, role scenarios, receipts / attachments tabs |
 | **S2** | `base_code_v2` | Tanker Master | Train / wizard | Section edit flags, Revise, single-file attachments, LOV search dialogs, number-to-words |
 | **S3** | `base_code_v3` | Tanker Transaction | Header + line table | Table corner buttons, footer totals, line dialog |
-| **S4** | `base_code_v4` | CIC Supplier Invoice (chains) | – | Page load, save family, all approval Ok chains via ORDS, cancel / withdraw / return-to-creator / reassign-to-previous, receipt line save + search, attachment upload / download, LOV fetch chain |
+| **S4** | `base_code_v4` | CIC Supplier Invoice (chains) | – | Page load, save family, all approval Ok chains via ORDS, cancel / withdraw / return-to-creator / reassign-to-previous, receipt line save + search, attachment upload / download,  |
 
 **Baseline rule:** S1 + S4 (CIC) is the baseline for toolbar, dispatcher, save and approval chains. S2 gives the train layout, S3 gives the table / totals layout. Sample code is copied with structure unchanged; only table / column names, endpoints, variable names and business rules change (MAIN §1).
 
@@ -425,14 +425,48 @@ If the header is not saved yet (`pRawHeaderId === '0'`): validate all header gro
 
 ### 11.4 LOV fetch chain (guardrail §2)
 ```js
-// get<Lov>Fetch – configuration.hookHandler
-const text = configuration.hookHandler.context.fetchOptions.filterCriterion?.text;
-return await Actions.callRest(context, {
-  endpoint: '<ExtensionID>:ORDS/get<App>Lov<Lov>List',
-  responseType: 'get<App>Lov<Lov>ListResponse',
-  hookHandler: configuration.hookHandler,
-  requestType: 'json',
-  ...(text ? { uriParams: { searchVar: text } } : {}),
+define(['vb/action/actionChain', 'vb/action/actions', 'vb/action/actionUtils'], (ActionChain, Actions, ActionUtils) => {
+  'use strict';
+
+  class get<Lov>Fetch extends ActionChain {
+    /**
+     * fetchChain of get<Lov>ListSDP (guardrail §2, R18 §11.4).
+     * @param {Object} context
+     * @param {Object} params
+     * @param {{hookHandler:'vb/RestHookHandler'}} params.configuration
+     */
+    async run(context, { configuration }) {
+      const { $page, $flow, $application, $constants, $variables } = context;
+
+      // get<Lov>Fetch - Start
+      try {
+        const fetchOptions = configuration.hookHandler.context.fetchOptions || {};
+        const text = fetchOptions.filterCriterion ? fetchOptions.filterCriterion.text : '';
+
+        const callRestResult = await Actions.callRest(context, {
+          endpoint: '<ExtensionID>:ords/get<Lov>',
+          responseType: 'get<Lov>Response',
+          hookHandler: configuration.hookHandler,
+          requestType: 'json',
+          // dependent LOV only: headers: { 'x-<name>': $variables.<hdrVar>.<field> },
+          ...(text ? { uriParams: { searchVal: text } } : {}),
+        });
+
+        return callRestResult;
+      } catch (error) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Unable to load <lov>',
+          message: (error && error.message) || 'Unexpected error',
+          type: 'error',
+          displayMode: 'transient',
+        });
+        throw error;
+      }
+      // get<Lov>Fetch - End
+    }
+  }
+
+  return get<Lov>Fetch;
 });
 ```
 Dependent LOV refresh on a field change: `fireDataProviderEvent({ target: $variables.get<Lov>ListSDP, refresh: null })` (S4 `onsearchPONumber`).
