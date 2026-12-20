@@ -32,6 +32,7 @@
 | C14 | Excel icon | `oj-ux-ico-export-excel-data` with white colour |
 | C15 | Variables | Every variable / constant has a useful `description`; removed variables listed |
 | C16 | Record stays editable | Draft record: add / edit / delete lines any number of times |
+| C17 | LOV fetch chain |use the getMaterialFetch pattern; no ?.; no return null; notify and rethrow; dependent LOV passes its parent value in headers.
 
 ---
 
