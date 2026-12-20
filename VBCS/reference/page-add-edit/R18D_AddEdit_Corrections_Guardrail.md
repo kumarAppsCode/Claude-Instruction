@@ -541,6 +541,20 @@ Same for Refresh (`oj-ux-ico-refresh`) and Add (`oj-ux-ico-plus`): inline `color
 **Test (add to R18 §15):** new record → Save header → status `DRA` → Add line 1 (edit + delete + Add still enabled) → Add line 2 → edit line 1 → delete line 2 → Save → reopen: still editable; same with `WD` / `REJ` / `RIM`; `PEN`, `APR`, `CAN`, `RPA`, `RIA` read-only; opened with `taskId`: read-only + approval buttons.
 
 ---
+## C17 – LOV fetch chain (`getMaterialFetch` pattern)
+
+Every `fetchChain` of a `vb/ServiceDataProvider` uses this pattern (confirmed sample: `getMaterialFetch`).
+
+| Item | Wrong | Right |
+|---|---|---|
+| Search text | `filterCriterion?.text` | `const fetchOptions = configuration.hookHandler.context.fetchOptions \|\| {};` then `const text = fetchOptions.filterCriterion ? fetchOptions.filterCriterion.text : '';` |
+| Search parameter | `searchVar` | `uriParams: { searchVal: text }` (only when `text` is not empty) |
+| On error | `console.error` and `return null` | `fireNotificationEvent` (type error, transient), then `throw error` |
+| Dependent LOV | parent value read inside PL/SQL guess | parent value sent in `headers`, e.g. `headers: { 'x-material_category_code': $variables.<hdrVar>.material_category_code }` |
+| Structure | bare `run` | full `define([...])` wrapper, `// <name> - Start` / `- End` markers |
+
+**Check (add to validation list):** no `?.` and no `return null` in any `*Fetch` chain; the catch block notifies and rethrows; `searchVal` is the only search parameter name.
+---
 
 ## 17. Validation list (add to R18 §14)
 
@@ -560,8 +574,7 @@ Same for Refresh (`oj-ux-ico-refresh`) and Add (`oj-ux-ico-plus`): inline `color
 - C14 white icons on Refresh / Export / Add.
 - C15 every variable and constant has a description.
 - C16 Draft test (above) passed.
-- C17 Draft test (above) passed.
-
+- C17 Every `*Fetch` chain follows C17 (no `?.`, no `return null`, notify + throw, `searchVal`).
 ---
 
 ## 18. Final self-check before sending code (adds to R18C §4)
@@ -578,20 +591,21 @@ R18C §4 + R18A §7 + R18B §10 + the 16 items above. Report to you: files read 
 | | §6.2 M1 (editable `DRA`, `REJ`, `WR`, `RIM`, `RIA`) | `getPageStatus(statusCode, taskId)`; editable = `DRA`, `WD`, `REJ`, `RIM` (C7) |
 | | §8.1 step 9 | `pNavId` = `X-Session-Id` (already encrypted); no re-encrypt (C9) |
 | | §10 function table | add `getPageSysdate`, `getPageStatus`, `toIsoDate`; remove `pageFieldValidation` |
+| | §11.4 LOV fetch chain | replace the code block with the C17 pattern; change `searchVar` to `searchVal` |
 | | §14 / §15 | add R18D §17 list and the C16 test |
 | `R18A_AddEdit_HTML_Layout.md` | §5 delete / close dialogs and R18B §5 confirm dialogs | Yes button first, No second (C13) |
 | | H8 | child Add is not disabled on CREATE; §5 line dialog footer order = SaveAnother · SaveClose · Cancel (C13) |
 | `R18A_P1_Section_Cards_CIC.md` | §3.2 status input; child Add button | `status_name` instead of `getStatusLabel(status_code)`; Add disabled = `isFieldDisable` only (C6, C11) |
 | `R18A_P3_Header_Line_Table.md` | Export button icon | add `style="color: white !important;"` (C14) |
 | `R18B_AddEdit_Approval_Actions.md` | §1 status table | editable = `DRA`, `WD`, `REJ`, `RIM` only (`WR`/`WRW`/`RIA` no longer editable); §1 note on numeric `status_id`: remove "map in `getStatusLabel()`"; status comes from the response (C6) |
-| `R18C_AddEdit_New_Chat_Prompt.md` | §1 file list; §3 table | add R18D to the read list; add corrections 17–32 = C1–C16 |
-| `04_Code_Mapping.md` / `00_README_Index.md` | page-add-edit rows / tree | add R18D |
+| `R18C_AddEdit_New_Chat_Prompt.md` | §1 file list; §3 table | add R18D to the read list; add corrections 17–33 = C1–C17 |
+| `04_Code_Mapping.md` / `00_README_Index.md` | page-add-edit rows / tree | add R18D; New LOV / SDP row: fetch chain pattern = R18D C17 |
 | `02_Development_Checklist.md`, `SMAC_Payment_Approval_Checklist.md` | new section | "Sample UI flow" (C1); toolbar matrix (C8) |
 | `R02_App_JSON_Types_Variables_Constants.md` | `secretKey` default | documented exception for the application JSON only; never copy into page code or answers. Decide whether to keep or replace with a constant name |
 | `R02`, `R14`, `R15` | sample e-mails other than `zz.xx@yee.com` | replace with `zz.xx@yee.com` (C3) |
+| `VBCS_SmartSearch_UI_CSS_Guardrail.md` | §2 fetch chain template | remove "⚠ CHECK THIS", mark `getMaterialFetch` as the confirmed sample, use the C17 pattern; search parameter = `searchVal` |
 
 ---
-
 ## 20. Decisions (2026-12-14)
 1. **Editable statuses:** `DRA`, `WD`, `REJ`, `RIM` – each means "correct and submit for approval". All other codes read-only (C7).
 2. **Confirm dialogs:** Yes first, then No (C13).
@@ -601,3 +615,4 @@ R18C §4 + R18A §7 + R18B §10 + the 16 items above. Report to you: files read 
 ## Changelog
 - 2026-12-14 – v1.1: editable list fixed to `DRA`/`WD`/`REJ`/`RIM`; Yes before No; open points closed.
 - 2026-12-14 – v1: C1–C16 from the SMAC Payment review (UI flow, WHO columns, payload mapping, status_code logic, `getPageStatus`, toolbar matrix, encrypted `X-Session-Id`, silent first save, child Add on CREATE, `updatedFrom` guard, dialog buttons, white icons, variable descriptions, Draft stays editable, no hard-coding); patch table for R18–R18C and mapping files.
+- 2026-12-20 – v1.2: added C17 (LOV fetch chain = `getMaterialFetch` pattern, `searchVal`, notify + throw); patch rows for R18 §11.4 and the Smart Search guardrail §2.
