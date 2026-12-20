@@ -559,6 +559,7 @@ Same for Refresh (`oj-ux-ico-refresh`) and Add (`oj-ux-ico-plus`): inline `color
 - C14 white icons on Refresh / Export / Add.
 - C15 every variable and constant has a description.
 - C16 Draft test (above) passed.
+- C17 Draft test (above) passed.
 
 ---
 
