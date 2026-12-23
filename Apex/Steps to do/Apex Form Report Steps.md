@@ -3,7 +3,26 @@
 App 501. Report = Page 2, Form (modal dialog) = Page 3, Table = `FS_HOTEL_T`.
 Region and Wilayat table/column names are examples. Replace them with your own.
 
-**Topics:** 1 Report · 2 Buttons · 3 LOV · 4 Dynamic Actions · 5 Processes · 6 Reference
+**Topics:** 0 Start · 1 Report · 2 Buttons · 3 Items and LOV · 4 Dynamic Actions · 5 Processes · 6 Reference · 7 Test
+
+---
+
+## 0. Start a new page
+
+### Table
+- Primary key `HOTEL_ID`: identity column or sequence
+- Audit columns: `CREATED_BY`, `CREATION_DATE`, `LAST_UPDATED_BY`, `LAST_UPDATE_DATE`, `LAST_UPDATE_LOGIN`
+
+### Create the pages
+- Create Page → **Interactive Report**
+- Include Form Page: **On**
+- Choose the table and primary key
+
+### Form page (Page 3)
+- Page Mode: **Modal Dialog**
+- Dialog template: **Drawer** (opens from the side)
+- Form region → Type: **Form**, Table Name: **FS_HOTEL_T**
+- Pre-Rendering process: **Form - Initialization** (loads the row for edit; the wizard creates it)
 
 ---
 
@@ -65,7 +84,9 @@ A saved sort overrides the Order By Clause.
 - Region → Attributes → Link → Link Column: **Link to Custom Target**
 - Target Page: **3**
 - Set Items: **P3_HOTEL_ID = #HOTEL_ID#**
-- Clear Cache: **3**
+- Clear Cache: **RP** (wizard default, works as is)
+
+**Button names on Page 3 must be exactly `CREATE`, `SAVE`, `DELETE`, `CANCEL`.** Process conditions use these names.
 
 ### Create button (Page 3)
 - Action: **Submit Page**
@@ -119,7 +140,16 @@ For normal pages only. It fails if a checksum is required, and does not open a m
 
 ---
 
-## 3. LOV (Page 3)
+## 3. Items and LOV (Page 3)
+
+### Other form items (suggested types)
+| Item | Type and settings |
+|---|---|
+| P3_HOTEL_NAME | Text Field, Value Required On |
+| P3_EMAIL_ID | Textarea (for several addresses); for one address use Text Field, Subtype Email |
+| P3_ROOM_RATE_BF_OMR | Number Field, Format Mask `FM999G999G990D000` |
+| P3_DESCRIPTION | Text Field or Textarea |
+| P3_ACTIVE_YN | Switch, On Value `Y`, Off Value `N`, Default `Y` |
 
 ### Item: P3_REGION_ID
 - Type: **Select List**
@@ -129,6 +159,7 @@ For normal pages only. It fails if a checksum is required, and does not open a m
 ```sql
 select region_name d, region_id r
 from   fs_region_t
+where  active_yn = 'Y'
 order  by region_name
 ```
 
@@ -141,13 +172,19 @@ order  by region_name
 ```sql
 select wilayat_name d, wilayat_id r
 from   fs_wilayat_t
-where  region_id = :P3_REGION_ID
+where  active_yn = 'Y'
+and    region_id = :P3_REGION_ID
 order  by wilayat_name
 ```
 
 ### Items: P3_REGION_NAME, P3_WILAYAT_NAME
 - Type: **Hidden**
 - Value Protected: **Off**
+
+### Items: audit columns
+- P3_CREATED_BY, P3_LAST_UPDATED_BY, P3_LAST_UPDATE_LOGIN: **Hidden**, Value Protected **On**, Default `:APP_USER`
+- P3_CREATION_DATE, P3_LAST_UPDATE_DATE: **Hidden**, Query Only **On**
+- A default fills only an empty item, so updates are stamped by the Set Audit Dates process
 
 ### Item: P3_HOTEL_ID
 - Type: **Hidden**
@@ -191,7 +228,8 @@ select wilayat_name from fs_wilayat_t where wilayat_id = :P3_WILAYAT_ID
 ### Refresh Report (Page 2)
 - Event: **Dialog Closed**
 - Type: **Immediate**
-- Selection Type: **Region** (the report). Use jQuery Selector `body` if a button is outside the region
+- Selection Type: **Region** (the report)
+- Keep only **one** Dialog Closed action; two will refresh the report twice
 - True action: **Refresh**
 - Affected Elements → Region: the report
 
@@ -200,6 +238,10 @@ select wilayat_name from fs_wilayat_t where wilayat_id = :P3_WILAYAT_ID
 ## 5. Processes (Page 3, in this order)
 
 ### 1. Form - Automatic Row Processing
+- Type: **Form - Automatic Row Processing (DML)**
+- Form Region: the hotel form
+- Return Primary Key(s) after Insert: **On** (Set Audit Dates needs the new ID)
+- Success Message: e.g. `Saved successfully`
 - Does the insert, update or delete
 
 ### 2. Set Audit Dates
@@ -208,9 +250,13 @@ select wilayat_name from fs_wilayat_t where wilayat_id = :P3_WILAYAT_ID
 
 ```sql
 update fs_hotel_t
-set    creation_date    = case when :REQUEST = 'CREATE'
-                               then sysdate else creation_date end,
-       last_update_date = sysdate
+set    created_by        = case when :REQUEST = 'CREATE'
+                                then :APP_USER else created_by end,
+       creation_date     = case when :REQUEST = 'CREATE'
+                                then sysdate else creation_date end,
+       last_updated_by   = :APP_USER,
+       last_update_date  = sysdate,
+       last_update_login = :APP_USER
 where  hotel_id = :P3_HOTEL_ID;
 ```
 
@@ -230,6 +276,19 @@ where  hotel_id = :P3_HOTEL_ID;
 |---|---|
 | Session state protection violation on `P3_REGION_NAME` | Value Protected = Off |
 | Report does not refresh | Put the Dialog Closed action on the report page, not the form page |
+| Report refreshes twice | Delete the extra Dialog Closed action |
 | New record not at top | Change the saved report sort |
 | Commented-out item breaks an action or query | Use type Hidden instead |
 | `<strong>` shows as text in the popup | Remove the tags |
+
+---
+
+## 7. Test every new page
+
+1. Create a row: it saves, the dialog closes, it appears at the top.
+2. Edit the row: values and both lists load correctly.
+3. Change the region: the Wilayat list changes.
+4. Leave a required field empty: an error shows.
+5. Cancel: nothing changes.
+6. Delete: the popup shows the name, and the row is removed.
+7. Check `CREATION_DATE` and `LAST_UPDATE_DATE` in the table.
