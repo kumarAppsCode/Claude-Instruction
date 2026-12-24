@@ -112,6 +112,14 @@ A saved sort overrides the Order By Clause.
 ```html
 <strong>Are you sure</strong> you wish to delete &P3_HOTEL_NAME!HTML.?
 ```
+```html
+<strong>Are you sure you wish to delete the distance between
+&P8_FROM_WILAYAT_NAME!HTML. and &P8_TO_WILAYAT_NAME!HTML.
+with a distance of &P8_WILAYAT_DISTANCE!HTML.?</strong>
+
+```
+
+
 
 ### Cancel button (Page 3)
 - Action: **Defined by Dynamic Action**
