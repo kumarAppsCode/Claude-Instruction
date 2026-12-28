@@ -10,7 +10,7 @@ Supplier name Gulf Water Supplies LLC
 
 Supplier type Local agent
 
-Supplier country Oman
+Supplier country [Country]
 
 Contact name Ahmed
 
@@ -50,7 +50,7 @@ Requester name Ahmed
 
 ## Payment summary
 
-Total amount (OMR) 100.000
+Total amount (CUR) 100.000
 
 No. of lines 1
 
@@ -70,20 +70,20 @@ Reviewer type * Fast-Track (Third-Party Review)
 
 **Fast-Track (Third-Party Review)** Min. 300 EUR fee
 
-Accelerated evaluation by an NWS-accredited independent inspection body. Requires supplier proposal acceptance.\
+Accelerated evaluation by an [Company]-accredited independent inspection body. Requires supplier proposal acceptance.\
 **Estimated technical review SLA: 10 working days**
 
-|  | Category | Product code | Product name | Model | Origin | Amount (OMR) |  |
+|  | Category | Product code | Product name | Model | Origin | Amount (CUR) |  |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | MAT01 | P01 | Ductile iron pipe | DN300 | Oman | 100.000 |  |
-| Details Name Country Address Contact name Email Phone no Staff number Total sales **Local** Gulf Water Supplies Oman Muscat Ahmed ahmed@example.com +968 0000 0000 25 1,200,000 **Manufacture** Sample Pipe Works India Pune Ravi ravi@example.com +91 00000 00000 140 8,500,000 **Foundry** Sample Foundry India Nagpur Meena meena@example.com +91 00000 00000 90 4,000,000 |  |  |  |  |  |  |  |
+|  | MAT01 | P01 | Ductile iron pipe | DN300 | [Country] | 100.000 |  |
+| Details Name Country Address Contact name Email Phone no Staff number Total sales **Local** Gulf Water Supplies [Country] [City] Ahmed ahmed@example.com +968 0000 0000 25 1,200,000 **Manufacture** Sample Pipe Works India Pune Ravi ravi@example.com +91 00000 00000 140 8,500,000 **Foundry** Sample Foundry India Nagpur Meena meena@example.com +91 00000 00000 90 4,000,000 |  |  |  |  |  |  |  |
 
 ## Declarations and signatory
 
 - [ ] I confirm that the information provided is accurate
 - [ ] I confirm that the documents are authentic
-- [ ] I confirm that NWS may audit the supplier facility
-- [ ] I accept the NWS terms and conditions
+- [ ] I confirm that [Company] may audit the supplier facility
+- [ ] I accept the [Company] terms and conditions
 
 Signatory name *
 
@@ -115,7 +115,7 @@ Factory Layout Chart\
 Factory Organizational Structure\
 Product Technical Compliance Statement\
 Product Technical Datasheet\
-Oman/GCC Project Reference List\
+[Country]/GCC Project Reference List\
 Declaration 1\
 Declaration 2\
 Declaration 3\
@@ -143,7 +143,7 @@ Hazard classification
 
 Description
 
-Amount (OMR)
+Amount (CUR)
 
 ## Local information
 
