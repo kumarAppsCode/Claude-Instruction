@@ -36,7 +36,7 @@ Baseline JSON that is about 96 % identical in every application.
 | Item | Rule |
 |---|---|
 | `appType` | default **`LOCAL_DEV`** (`input: fromCaller`, enum LOCAL_DEV / DEV / UAT / LIVE) |
-| `secretKey` | default **`WelcomeIND4@apps`** (user-approved exception to the masking rule) |
+| `secretKey` | default `<SECRET_KEY>` (set per application; never commit the real value) |
 | `developerUser` | **removed** – not used |
 | `userLogin` | developer hard-codes his GUID for LOCAL_DEV (placeholder `<DEVELOPER_GUID>` in this file) |
 | `loginGuid` | LOCAL_DEV → `userLogin`; DEV / UAT / LIVE → `$application.user.guId` (set by `loginInfoAC`, R03) |
@@ -137,10 +137,10 @@ Optional block (only on request):
       "manpower_registration_planning": "any",
       "meal_allowance": "any",
       "middle_name": "string",
-      "nama_experience": "number",
+      "company_experience": "number",
       "name_title": "string",
       "original_hire_date": "any",
-      "paew_old_employee_number": "any",
+      "old_employee_number": "any",
       "paw_employee": "string",
       "person_id": "number",
       "person_number": "string",
@@ -423,7 +423,7 @@ Optional block (only on request):
     },
     "secretKey": {
       "type": "string",
-      "defaultValue": "WelcomeIND4@apps"
+      "defaultValue": "<SECRET_KEY>"
     },
     "time": {
       "type": "number",
@@ -442,4 +442,4 @@ Optional block (only on request):
 ```
 
 ## Changelog
-- 2026-12-08 – v3: generation from the user's application JSON sample; `appType` default `LOCAL_DEV`; `secretKey` default documented; `developerUser` removed; `authCode` / `authCodeAttach` moved to an optional block; `userLogin` placeholder `<DEVELOPER_GUID>`.
+- 2026-12-08 – v3: generation from the user's application JSON sample; `appType` default `LOCAL_DEV`; `secretKey` default masked; `developerUser` removed; `authCode` / `authCodeAttach` moved to an optional block; `userLogin` placeholder `<DEVELOPER_GUID>`.
