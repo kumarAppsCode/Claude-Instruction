@@ -635,14 +635,14 @@ getApprovalToolBar(statusCode, cicType, roleCode, roleName) {
   if (statusCode === "PEN") {
 
     // if (roleCode === "CIC_APP_AP_TEAM"){
-    //         if (roleName?.toLowerCase().includes("muscat")) {
+    //         if (roleName?.toLowerCase().includes("<city>")) {
     //             buttons.push({
     //                 label: "Approve",
     //                 id: "approve",
     //                 icon: "oj-ux-ico-check-circle"
     //             });
     //         }else{
-    //           //Not Muscat Region 
+    //           //Not [City] Region 
     //         }
     // }else{
       // Non AP Team
