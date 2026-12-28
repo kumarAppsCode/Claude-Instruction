@@ -394,7 +394,7 @@ None of the source files contains `COMMENT ON` statements. These are generated f
 ```sql
 COMMENT ON TABLE app_ref_counter_t IS 'Yearly running-number counter, one row per application code and year (used by APP_REF_NUMBER_PKG)';
 COMMENT ON COLUMN app_ref_counter_t.appl_code IS 'Application code, e.g. PAYMENT or REQUEST (stored upper case)';
-COMMENT ON COLUMN app_ref_counter_t.ref_year IS 'Calendar year in Oman time (Asia/Muscat); the number restarts each year';
+COMMENT ON COLUMN app_ref_counter_t.ref_year IS 'Calendar year in local time (<Region/City>); the number restarts each year';
 COMMENT ON COLUMN app_ref_counter_t.last_number IS 'Last number issued for this application code and year';
 
 COMMENT ON TABLE app_category_setup_hdr_t IS 'Material category setup - header (one row per material category)';
@@ -628,7 +628,7 @@ Common pattern for all packages:
 Standard rules: mandatory WHO fields (`created_by`, `last_updated_by`, `last_updated_login`) are checked first; optimistic lock with `object_version_num`; every write ends with `COMMIT`, every failure with `ROLLBACK`; the primary key is returned encrypted (`fs_encrypt_data_time`).
 
 ### 10.1 APP_REF_NUMBER_PKG
-`next_number(p_appl_code IN, p_year OUT, p_number OUT)` - reads/updates `APP_REF_COUNTER_T`, year in Asia/Muscat. No `COMMIT` inside; the caller commits.
+`next_number(p_appl_code IN, p_year OUT, p_number OUT)` - reads/updates `APP_REF_COUNTER_T`, year in <Region/City>. No `COMMIT` inside; the caller commits.
 Formats: payment `<PFX>-PAY-<year>-<6 digits>`, request `<PFX>-<hdr id>-<year>-<3 digits>`.
 
 ### 10.2 APP_CATEGORY_SETUP_PKG

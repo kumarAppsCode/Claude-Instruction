@@ -7,12 +7,12 @@
 ## Shape (identical for every entity)
 | Part | Name pattern | Notes |
 |---|---|---|
-| Sequence | `nws_<name>_s` | `NOCACHE NOCYCLE` |
-| Table | `nws_<name>_t` | PK, business columns, `object_version_number`, `created_by/date`, `last_updated_by/date/login` – **columns change per application** |
-| Unique index | `nws_<name>_u1` | business uniqueness |
-| View | `nws_<name>_v` | what `get_data` reads |
-| Package | `nws_<name>_pkg` | `process_data`, `post_data`, `put_data`, `delete_data`, `get_data`, `get_data_detail` |
-| ORDS module | `NWS<Name>` | base path `/<name>/`, templates `search` (POST), `process` (POST), `dtl` (GET) |
+| Sequence | `app_<name>_s` | `NOCACHE NOCYCLE` |
+| Table | `app_<name>_t` | PK, business columns, `object_version_number`, `created_by/date`, `last_updated_by/date/login` – **columns change per application** |
+| Unique index | `app_<name>_u1` | business uniqueness |
+| View | `app_<name>_v` | what `get_data` reads |
+| Package | `app_<name>_pkg` | `process_data`, `post_data`, `put_data`, `delete_data`, `get_data`, `get_data_detail` |
+| ORDS module | `APP<Name>` | base path `/<name>/`, templates `search` (POST), `process` (POST), `dtl` (GET) |
 
 ## Procedure contract
 | Procedure | Inputs (encrypted by VBCS) | Behaviour |
@@ -32,7 +32,7 @@ ORDS parameters (setup module): `x-session-code` (method), `x-session-id` (prima
 Table and column names, validations, unique keys, view columns, ORDS module / base path, search filters. Everything else is copied.
 
 ## Code (SAMPLE – columns will change)
-**Source file:** `02_NWS_SMAC_HAZARD_SETUP_PKG.sql`
+**Source file:** `02_APP_SMAC_HAZARD_SETUP_PKG.sql`
 
 ```sql
 -- ============================================================================
@@ -43,10 +43,10 @@ Table and column names, validations, unique keys, view columns, ORDS module / ba
 SET DEFINE OFF
 
 -- ----------------------------------------------------------------- SEQUENCE
-CREATE SEQUENCE nws_smac_hazard_setup_s START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE app_smac_hazard_setup_s START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
 
 -- -------------------------------------------------------------------- TABLE
-CREATE TABLE nws_smac_hazard_setup_t (
+CREATE TABLE app_smac_hazard_setup_t (
     hazard_setup_id         NUMBER              NOT NULL,
     object_version_number   NUMBER DEFAULT 0,
     hazard_classification   VARCHAR2(500)       NOT NULL,
@@ -57,16 +57,16 @@ CREATE TABLE nws_smac_hazard_setup_t (
     last_updated_by         VARCHAR2(250)       NOT NULL,
     last_updated_date       DATE DEFAULT SYSDATE NOT NULL,
     last_updated_login      VARCHAR2(250)       NOT NULL,
-    CONSTRAINT nws_smac_hazard_pk PRIMARY KEY (hazard_setup_id),
-    CONSTRAINT nws_smac_hazard_act_ck CHECK (active_flag IN ('Y', 'N'))
+    CONSTRAINT app_smac_hazard_pk PRIMARY KEY (hazard_setup_id),
+    CONSTRAINT app_smac_hazard_act_ck CHECK (active_flag IN ('Y', 'N'))
 );
 
 -- -------------------------------------------------------------------- INDEX
-CREATE UNIQUE INDEX nws_smac_hazard_u1
-    ON nws_smac_hazard_setup_t (UPPER(TRIM(hazard_classification)));
+CREATE UNIQUE INDEX app_smac_hazard_u1
+    ON app_smac_hazard_setup_t (UPPER(TRIM(hazard_classification)));
 
 -- --------------------------------------------------------------------- VIEW
-CREATE OR REPLACE VIEW nws_smac_hazard_setup_v AS
+CREATE OR REPLACE VIEW app_smac_hazard_setup_v AS
 SELECT hazard_setup_id,
        object_version_number,
        hazard_classification,
@@ -77,10 +77,10 @@ SELECT hazard_setup_id,
        last_updated_by,
        last_updated_date,
        last_updated_login
-  FROM nws_smac_hazard_setup_t;
+  FROM app_smac_hazard_setup_t;
 
 -- ------------------------------------------------------------- PACKAGE SPEC
-CREATE OR REPLACE PACKAGE nws_smac_hazard_setup_pkg IS
+CREATE OR REPLACE PACKAGE app_smac_hazard_setup_pkg IS
 
     -- p_method and p_primarykey arrive encrypted
     PROCEDURE process_data (
@@ -129,11 +129,11 @@ CREATE OR REPLACE PACKAGE nws_smac_hazard_setup_pkg IS
         p_output          OUT SYS_REFCURSOR
     );
 
-END nws_smac_hazard_setup_pkg;
+END app_smac_hazard_setup_pkg;
 /
 
 -- ------------------------------------------------------------- PACKAGE BODY
-CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
+CREATE OR REPLACE PACKAGE BODY app_smac_hazard_setup_pkg IS
 
     -- Decrypts a short token; p_err_code = 'S' or 'E'
     PROCEDURE decrypt_token (
@@ -244,8 +244,8 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
     ) IS
         lv_id             NUMBER;
         lv_count          NUMBER;
-        lv_classification nws_smac_hazard_setup_t.hazard_classification%TYPE;
-        lv_description    nws_smac_hazard_setup_t.description%TYPE;
+        lv_classification app_smac_hazard_setup_t.hazard_classification%TYPE;
+        lv_description    app_smac_hazard_setup_t.description%TYPE;
         lv_active_flag    VARCHAR2(10);
         lv_created_by     VARCHAR2(250);
         lv_updated_by     VARCHAR2(250);
@@ -278,7 +278,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
 
         SELECT COUNT(*)
           INTO lv_count
-          FROM nws_smac_hazard_setup_t
+          FROM app_smac_hazard_setup_t
          WHERE UPPER(TRIM(hazard_classification)) = UPPER(lv_classification);
 
         IF lv_count > 0 THEN
@@ -287,9 +287,9 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
             RETURN;
         END IF;
 
-        lv_id := nws_smac_hazard_setup_s.NEXTVAL;
+        lv_id := app_smac_hazard_setup_s.NEXTVAL;
 
-        INSERT INTO nws_smac_hazard_setup_t (
+        INSERT INTO app_smac_hazard_setup_t (
             hazard_setup_id, object_version_number,
             hazard_classification, description, active_flag,
             created_by, creation_date,
@@ -326,8 +326,8 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
         lv_id             NUMBER;
         lv_count          NUMBER;
         lv_version        NUMBER;
-        lv_classification nws_smac_hazard_setup_t.hazard_classification%TYPE;
-        lv_description    nws_smac_hazard_setup_t.description%TYPE;
+        lv_classification app_smac_hazard_setup_t.hazard_classification%TYPE;
+        lv_description    app_smac_hazard_setup_t.description%TYPE;
         lv_active_flag    VARCHAR2(10);
         lv_updated_by     VARCHAR2(250);
         lv_updated_login  VARCHAR2(250);
@@ -349,7 +349,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
         IF lv_classification IS NOT NULL THEN
             SELECT COUNT(*)
               INTO lv_count
-              FROM nws_smac_hazard_setup_t
+              FROM app_smac_hazard_setup_t
              WHERE UPPER(TRIM(hazard_classification)) = UPPER(lv_classification)
                AND hazard_setup_id != lv_id;
 
@@ -360,7 +360,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
             END IF;
         END IF;
 
-        UPDATE nws_smac_hazard_setup_t
+        UPDATE app_smac_hazard_setup_t
            SET hazard_classification = NVL(lv_classification, hazard_classification),
                description           = NVL(lv_description, description),
                active_flag           = NVL(lv_active_flag, active_flag),
@@ -402,7 +402,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
     BEGIN
         lv_id := TO_NUMBER(p_primarykey);
 
-        DELETE FROM nws_smac_hazard_setup_t WHERE hazard_setup_id = lv_id;
+        DELETE FROM app_smac_hazard_setup_t WHERE hazard_setup_id = lv_id;
 
         IF SQL%ROWCOUNT = 0 THEN
             p_err_code := 'E';
@@ -463,7 +463,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
 
         SELECT COUNT(*)
           INTO out_total_count
-          FROM nws_smac_hazard_setup_v v
+          FROM app_smac_hazard_setup_v v
          WHERE (lv_id IS NULL OR v.hazard_setup_id = lv_id)
            AND (lv_active_flag IS NULL OR v.active_flag = lv_active_flag)
            AND (lv_keyword IS NULL
@@ -475,7 +475,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
                    v.hazard_classification, v.description, v.active_flag,
                    v.created_by, v.creation_date,
                    v.last_updated_by, v.last_updated_date, v.last_updated_login
-              FROM nws_smac_hazard_setup_v v
+              FROM app_smac_hazard_setup_v v
              WHERE (lv_id IS NULL OR v.hazard_setup_id = lv_id)
                AND (lv_active_flag IS NULL OR v.active_flag = lv_active_flag)
                AND (lv_keyword IS NULL
@@ -526,7 +526,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
                    v.hazard_classification, v.description, v.active_flag,
                    v.created_by, v.creation_date,
                    v.last_updated_by, v.last_updated_date, v.last_updated_login
-              FROM nws_smac_hazard_setup_v v
+              FROM app_smac_hazard_setup_v v
              WHERE v.hazard_setup_id = lv_id;
 
         out_status      := 'SUCCESS';
@@ -536,17 +536,17 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_hazard_setup_pkg IS
             fail('Unexpected error in get_data_detail: ' || SQLERRM);
     END get_data_detail;
 
-END nws_smac_hazard_setup_pkg;
+END app_smac_hazard_setup_pkg;
 /
 
-SHOW ERRORS PACKAGE nws_smac_hazard_setup_pkg
-SHOW ERRORS PACKAGE BODY nws_smac_hazard_setup_pkg
+SHOW ERRORS PACKAGE app_smac_hazard_setup_pkg
+SHOW ERRORS PACKAGE BODY app_smac_hazard_setup_pkg
 
 -- --------------------------------------------------------------- ORDS MODULE
 -- Base path /smachazardsetup/ : search (POST), process (POST), dtl (GET)
 BEGIN
   ORDS.DEFINE_MODULE(
-      p_module_name    => 'NWSSmacHazardSetup',
+      p_module_name    => 'APPSmacHazardSetup',
       p_base_path      => '/smachazardsetup/',
       p_items_per_page => 25,
       p_status         => 'PUBLISHED',
@@ -554,18 +554,18 @@ BEGIN
 
   -- search : paginated list (get_data)
   ORDS.DEFINE_TEMPLATE(
-      p_module_name => 'NWSSmacHazardSetup',
+      p_module_name => 'APPSmacHazardSetup',
       p_pattern     => 'search');
 
   ORDS.DEFINE_HANDLER(
-      p_module_name    => 'NWSSmacHazardSetup',
+      p_module_name    => 'APPSmacHazardSetup',
       p_pattern        => 'search',
       p_method         => 'POST',
       p_source_type    => 'plsql/block',
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_hazard_setup_pkg.get_data(
+  app_smac_hazard_setup_pkg.get_data(
     p_data            => :body,
     out_status        => :OUT_STATUS,
     out_description   => :OUT_DESCRIPTION,
@@ -578,7 +578,7 @@ END;'
       );
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'search',
       p_method             => 'POST',
       p_name               => 'OUT_STATUS',
@@ -588,7 +588,7 @@ END;'
       p_access_method      => 'OUT');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'search',
       p_method             => 'POST',
       p_name               => 'OUT_DESCRIPTION',
@@ -598,7 +598,7 @@ END;'
       p_access_method      => 'OUT');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'search',
       p_method             => 'POST',
       p_name               => 'OUT_HAS_NEXT',
@@ -608,7 +608,7 @@ END;'
       p_access_method      => 'OUT');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'search',
       p_method             => 'POST',
       p_name               => 'OUT_TOTAL_COUNT',
@@ -618,7 +618,7 @@ END;'
       p_access_method      => 'OUT');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'search',
       p_method             => 'POST',
       p_name               => 'OUT_COUNT',
@@ -628,7 +628,7 @@ END;'
       p_access_method      => 'OUT');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'search',
       p_method             => 'POST',
       p_name               => 'P_OUTPUT',
@@ -639,18 +639,18 @@ END;'
 
   -- process : POST / PUT / DELETE (process_data)
   ORDS.DEFINE_TEMPLATE(
-      p_module_name => 'NWSSmacHazardSetup',
+      p_module_name => 'APPSmacHazardSetup',
       p_pattern     => 'process');
 
   ORDS.DEFINE_HANDLER(
-      p_module_name    => 'NWSSmacHazardSetup',
+      p_module_name    => 'APPSmacHazardSetup',
       p_pattern        => 'process',
       p_method         => 'POST',
       p_source_type    => 'plsql/block',
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_hazard_setup_pkg.process_data(
+  app_smac_hazard_setup_pkg.process_data(
     p_method          => :P_METHOD,
     p_primarykey      => :P_PRIMARYKEY,
     p_data            => :body,
@@ -661,7 +661,7 @@ END;'
       );
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'process',
       p_method             => 'POST',
       p_name               => 'x-session-code',
@@ -671,7 +671,7 @@ END;'
       p_access_method      => 'IN');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'process',
       p_method             => 'POST',
       p_name               => 'x-session-id',
@@ -681,7 +681,7 @@ END;'
       p_access_method      => 'INOUT');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'process',
       p_method             => 'POST',
       p_name               => 'P_ERR_CODE',
@@ -691,7 +691,7 @@ END;'
       p_access_method      => 'OUT');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'process',
       p_method             => 'POST',
       p_name               => 'P_ERR_MSG',
@@ -702,18 +702,18 @@ END;'
 
   -- dtl : one record (get_data_detail)
   ORDS.DEFINE_TEMPLATE(
-      p_module_name => 'NWSSmacHazardSetup',
+      p_module_name => 'APPSmacHazardSetup',
       p_pattern     => 'dtl');
 
   ORDS.DEFINE_HANDLER(
-      p_module_name    => 'NWSSmacHazardSetup',
+      p_module_name    => 'APPSmacHazardSetup',
       p_pattern        => 'dtl',
       p_method         => 'GET',
       p_source_type    => 'plsql/block',
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_hazard_setup_pkg.get_data_detail(
+  app_smac_hazard_setup_pkg.get_data_detail(
     p_hazard_setup_id => :P_HAZARD_ID,
     out_status        => :OUT_STATUS,
     out_description   => :OUT_DESCRIPTION,
@@ -723,7 +723,7 @@ END;'
       );
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'dtl',
       p_method             => 'GET',
       p_name               => 'x-session-id',
@@ -733,7 +733,7 @@ END;'
       p_access_method      => 'IN');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'dtl',
       p_method             => 'GET',
       p_name               => 'OUT_STATUS',
@@ -743,7 +743,7 @@ END;'
       p_access_method      => 'OUT');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'dtl',
       p_method             => 'GET',
       p_name               => 'OUT_DESCRIPTION',
@@ -753,7 +753,7 @@ END;'
       p_access_method      => 'OUT');
 
   ORDS.DEFINE_PARAMETER(
-      p_module_name        => 'NWSSmacHazardSetup',
+      p_module_name        => 'APPSmacHazardSetup',
       p_pattern            => 'dtl',
       p_method             => 'GET',
       p_name               => 'P_OUTPUT',

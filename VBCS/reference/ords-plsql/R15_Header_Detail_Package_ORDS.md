@@ -2,7 +2,7 @@
 
 **Part of:** `01_MAIN_Master_Instructions.md` · **Mapping:** `04_Code_Mapping.md` · **Status:** DRAFT for review
 
-**Level:** Server · **Technology:** SQL / PL-SQL + ORDS · **Run order:** `NWS_REF_NUMBER_PKG` → `NWS_SMAC_PAYMENT_PKG` → `NWS_SMAC_PKG` → `NWS_SMAC_ATTACHMENT_PKG`
+**Level:** Server · **Technology:** SQL / PL-SQL + ORDS · **Run order:** `APP_REF_NUMBER_PKG` → `APP_SMAC_PAYMENT_PKG` → `APP_SMAC_PKG` → `APP_SMAC_ATTACHMENT_PKG`
 
 The two files share one structure; table columns are samples and **will change** per application. This file embeds the parts that are identical in every application (DDL shape, spec, helpers, `process_data`, `delete_data`, ORDS module + JSON samples). The long `post_data`, `put_data`, `get_data`, `get_data_detail` bodies are repetitive column mapping – read them from the source file when needed (outline below).
 
@@ -14,11 +14,11 @@ The two files share one structure; table columns are samples and **will change**
 |---|---|
 | Decrypt helpers | `decrypt_token` → `fs_security_pkg.fs_decrypt_data_time` + `check_decryption_error`; `decrypt_payload` → read `$.payload` from the BLOB body, `fs_decrypt_data_large_time` + `check_decryption_error` |
 | Required audit fields | `created_by`, `last_updated_by`, `last_updated_login` required on POST |
-| Reference number | `nws_ref_number_pkg.next_number('<APPL_CODE>', year, no)` inside `post_data`; no commit until the insert succeeds |
+| Reference number | `app_ref_number_pkg.next_number('<APPL_CODE>', year, no)` inside `post_data`; no commit until the insert succeeds |
 | Locking | `lock_header` (`SELECT … FOR UPDATE`) before changing detail lines |
 | Totals | payment `refresh_totals` recomputes `no_of_line`, `total_amount` after every line change |
 | Optimistic locking | `PUT HDR` payload carries `object_version_num`; update `WHERE id = :id AND (lv_version IS NULL OR object_version_number = lv_version)` and increments the version |
-| Delete HDR | request (`NWS_SMAC_PKG`): deletes attachments, lines, then the header in one transaction; payment (`NWS_SMAC_PAYMENT_PKG`): deletes lines, then the header; both check the header row count |
+| Delete HDR | request (`APP_SMAC_PKG`): deletes attachments, lines, then the header in one transaction; payment (`APP_SMAC_PAYMENT_PKG`): deletes lines, then the header; both check the header row count |
 | Delete DTL | looks up the parent header, locks it, deletes the line |
 | Search | filters `p_keyword`, `p_status_id`, `p_supplier_id`, `p_requester_guid`, `p_from_date`, `p_to_date`, id filters; `in_limit` / `in_offset`; returns the standard OUT set |
 
@@ -26,10 +26,10 @@ The two files share one structure; table columns are samples and **will change**
 - Column name is `object_version_number` on header tables but `object_version_num` on the attachment table; the payload key is `object_version_num` in both. Keep the naming per table when you copy.
 - `PUT HDR` skips the version check when the payload has no `object_version_num` (`lv_version IS NULL`). Decide whether that is intended for new applications.
 - `process_data` has no one-time-token check (it relies on the time-stamped encrypted method / entity / key / payload). The attachment module does validate a one-time token (R16). Confirm which model each new module uses (R17).
-- `NWS_CONT_VISITOR_PKG_01.sql` is an older package with `process_data`, `post_data`, `put_data`, `delete_data`, `get_data`, `copy_transaction` and a `sanitize_literal` helper (dynamic SQL style). It is not used as a template here.
+- `APP_CONT_VISITOR_PKG_01.sql` is an older package with `process_data`, `post_data`, `put_data`, `delete_data`, `get_data`, `copy_transaction` and a `sanitize_literal` helper (dynamic SQL style). It is not used as a template here.
 
-## A. NWS_SMAC_PKG – DDL, views, attachment objects, package spec, helpers, `process_data`
-**Source file:** `04_NWS_SMAC_PKG.sql` (lines 1-371)
+## A. APP_SMAC_PKG – DDL, views, attachment objects, package spec, helpers, `process_data`
+**Source file:** `04_APP_SMAC_PKG.sql` (lines 1-371)
 
 ```sql
 -- ============================================================================
@@ -37,16 +37,16 @@ The two files share one structure; table columns are samples and **will change**
 -- Security: FS_SECURITY_PKG (timed tokens)
 -- ============================================================================
 -- Connect as the ORDS-enabled schema.
--- Requires NWS_REF_NUMBER_PKG.sql (appl_code 'SMAC_REQUEST')
--- Run order: NWS_REF_NUMBER_PKG.sql, NWS_SMAC_PAYMENT_PKG.sql, this script, NWS_SMAC_ATTACHMENT_PKG.sql
+-- Requires APP_REF_NUMBER_PKG.sql (appl_code 'SMAC_REQUEST')
+-- Run order: APP_REF_NUMBER_PKG.sql, APP_SMAC_PAYMENT_PKG.sql, this script, APP_SMAC_ATTACHMENT_PKG.sql
 SET DEFINE OFF;
 
 -- ---------------------------------------------------------------- SEQUENCES
-CREATE SEQUENCE nws_smac_hdr_s START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
-CREATE SEQUENCE nws_smac_dtl_s START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE app_smac_hdr_s START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE app_smac_dtl_s START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
 
 -- ------------------------------------------------------------------- TABLES
-CREATE TABLE nws_smac_hdr_t (
+CREATE TABLE app_smac_hdr_t (
     smac_hdr_id                     NUMBER NOT NULL,
     object_version_number           NUMBER DEFAULT 0 NOT NULL,
     smac_reference_number           VARCHAR2(120) NOT NULL,
@@ -79,7 +79,7 @@ CREATE TABLE nws_smac_hdr_t (
     accuracy_accept                 VARCHAR2(10),
     authenticity_accept             VARCHAR2(10),
     audit_access_accept             VARCHAR2(10),
-    nws_terms_accept                VARCHAR2(10),
+    app_terms_accept                VARCHAR2(10),
     authorized_sign_name            VARCHAR2(120),
     designation                     VARCHAR2(120),
     additional_remarks              VARCHAR2(500),
@@ -95,12 +95,12 @@ CREATE TABLE nws_smac_hdr_t (
     last_updated_by                 VARCHAR2(250) NOT NULL,
     last_updated_date               DATE DEFAULT SYSDATE NOT NULL,
     last_updated_login              VARCHAR2(250) NOT NULL,
-    CONSTRAINT nws_smac_hdr_pk PRIMARY KEY (smac_hdr_id),
-    CONSTRAINT nws_smac_hdr_pay_fk FOREIGN KEY (smac_payment_hdr_id)
-        REFERENCES nws_smac_payment_hdr_t (smac_payment_hdr_id)
+    CONSTRAINT app_smac_hdr_pk PRIMARY KEY (smac_hdr_id),
+    CONSTRAINT app_smac_hdr_pay_fk FOREIGN KEY (smac_payment_hdr_id)
+        REFERENCES app_smac_payment_hdr_t (smac_payment_hdr_id)
 );
 
-CREATE TABLE nws_smac_dtl_t (
+CREATE TABLE app_smac_dtl_t (
     smac_dtl_id                     NUMBER NOT NULL,
     smac_hdr_id                     NUMBER NOT NULL,
     product_code                    VARCHAR2(300) NOT NULL,
@@ -112,25 +112,25 @@ CREATE TABLE nws_smac_dtl_t (
     last_updated_by                 VARCHAR2(250) NOT NULL,
     last_updated_date               DATE DEFAULT SYSDATE NOT NULL,
     last_updated_login              VARCHAR2(250) NOT NULL,
-    CONSTRAINT nws_smac_dtl_pk PRIMARY KEY (smac_dtl_id),
-    CONSTRAINT nws_smac_dtl_fk FOREIGN KEY (smac_hdr_id)
-        REFERENCES nws_smac_hdr_t (smac_hdr_id),
-    CONSTRAINT nws_smac_dtl_amt_ck CHECK (product_amount >= 0)
+    CONSTRAINT app_smac_dtl_pk PRIMARY KEY (smac_dtl_id),
+    CONSTRAINT app_smac_dtl_fk FOREIGN KEY (smac_hdr_id)
+        REFERENCES app_smac_hdr_t (smac_hdr_id),
+    CONSTRAINT app_smac_dtl_amt_ck CHECK (product_amount >= 0)
 );
 
 -- ------------------------------------------------------------------ INDEXES
-CREATE UNIQUE INDEX nws_smac_hdr_u1 ON nws_smac_hdr_t (UPPER(TRIM(smac_reference_number)));
-CREATE INDEX nws_smac_hdr_n1 ON nws_smac_hdr_t (supplier_id);
-CREATE INDEX nws_smac_hdr_n2 ON nws_smac_hdr_t (status_id);
-CREATE INDEX nws_smac_hdr_n3 ON nws_smac_hdr_t (requester_guid);
-CREATE INDEX nws_smac_hdr_n4 ON nws_smac_hdr_t (request_date);
-CREATE INDEX nws_smac_hdr_n5 ON nws_smac_hdr_t (smac_payment_hdr_id);
+CREATE UNIQUE INDEX app_smac_hdr_u1 ON app_smac_hdr_t (UPPER(TRIM(smac_reference_number)));
+CREATE INDEX app_smac_hdr_n1 ON app_smac_hdr_t (supplier_id);
+CREATE INDEX app_smac_hdr_n2 ON app_smac_hdr_t (status_id);
+CREATE INDEX app_smac_hdr_n3 ON app_smac_hdr_t (requester_guid);
+CREATE INDEX app_smac_hdr_n4 ON app_smac_hdr_t (request_date);
+CREATE INDEX app_smac_hdr_n5 ON app_smac_hdr_t (smac_payment_hdr_id);
 
 -- leading column also covers the foreign key
-CREATE UNIQUE INDEX nws_smac_dtl_u1 ON nws_smac_dtl_t (smac_hdr_id, UPPER(TRIM(product_code)));
+CREATE UNIQUE INDEX app_smac_dtl_u1 ON app_smac_dtl_t (smac_hdr_id, UPPER(TRIM(product_code)));
 
 -- -------------------------------------------------------------------- VIEWS
-CREATE OR REPLACE VIEW nws_smac_hdr_v AS
+CREATE OR REPLACE VIEW app_smac_hdr_v AS
 SELECT h.smac_hdr_id, h.object_version_number, h.smac_reference_number,
        h.smac_payment_hdr_id, h.smac_payment_ref_number, h.request_date,
        h.status_id, h.document_status, h.requester_guid,
@@ -141,29 +141,29 @@ SELECT h.smac_hdr_id, h.object_version_number, h.smac_reference_number,
        h.material_category_code, h.material_category_name, h.model_number,
        h.manufacture_orgin, h.app_standards, h.hazard_classification,
        h.tracker_reviewer, h.description, h.accuracy_accept,
-       h.authenticity_accept, h.audit_access_accept, h.nws_terms_accept,
+       h.authenticity_accept, h.audit_access_accept, h.app_terms_accept,
        h.authorized_sign_name, h.designation, h.additional_remarks,
        h.attribute1, h.attribute2, h.attribute3,
        h.attribute4, h.attribute5, h.attribute6,
        h.current_stage_no, h.created_by, h.creation_date,
        h.last_updated_by, h.last_updated_date, h.last_updated_login
-  FROM nws_smac_hdr_t h;
+  FROM app_smac_hdr_t h;
 
-CREATE OR REPLACE VIEW nws_smac_dtl_v AS
+CREATE OR REPLACE VIEW app_smac_dtl_v AS
 SELECT d.smac_dtl_id, d.smac_hdr_id,
        h.smac_reference_number, h.supplier_name, h.smac_request_type,
        d.product_code, d.product_name, d.product_amount, d.description,
        d.created_by, d.creation_date,
        d.last_updated_by, d.last_updated_date, d.last_updated_login
-  FROM nws_smac_dtl_t d
-  JOIN nws_smac_hdr_t h
+  FROM app_smac_dtl_t d
+  JOIN app_smac_hdr_t h
     ON h.smac_hdr_id = d.smac_hdr_id;
 
 -- --------------------------------------------------------------- ATTACHMENT
--- transaction_id = nws_smac_hdr_t.smac_hdr_id
-CREATE SEQUENCE nws_smac_attachment_s START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- transaction_id = app_smac_hdr_t.smac_hdr_id
+CREATE SEQUENCE app_smac_attachment_s START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
 
-CREATE TABLE nws_smac_attachment_t (
+CREATE TABLE app_smac_attachment_t (
     document_id         NUMBER NOT NULL,
     object_version_num  NUMBER DEFAULT 0 NOT NULL,
     document_name       VARCHAR2(240),
@@ -188,13 +188,13 @@ CREATE TABLE nws_smac_attachment_t (
     last_updated_by     VARCHAR2(64),
     last_updated_date   TIMESTAMP(6) DEFAULT SYSTIMESTAMP,
     last_updated_login  VARCHAR2(64),
-    CONSTRAINT nws_smac_att_pk PRIMARY KEY (document_id)
+    CONSTRAINT app_smac_att_pk PRIMARY KEY (document_id)
 );
 
-CREATE INDEX nws_smac_att_n1 ON nws_smac_attachment_t (transaction_id);
-CREATE INDEX nws_smac_att_n2 ON nws_smac_attachment_t (reference_id);
+CREATE INDEX app_smac_att_n1 ON app_smac_attachment_t (transaction_id);
+CREATE INDEX app_smac_att_n2 ON app_smac_attachment_t (reference_id);
 
-CREATE OR REPLACE VIEW nws_smac_attachment_v AS
+CREATE OR REPLACE VIEW app_smac_attachment_v AS
 SELECT document_id, object_version_num, document_name,
        document_category, document_type, description,
        file_size, mime_type, type,
@@ -203,10 +203,10 @@ SELECT document_id, object_version_num, document_name,
        storage_path, status_id, additional_info,
        created_by, created_date,
        last_updated_by, last_updated_date, last_updated_login
-  FROM nws_smac_attachment_t;
+  FROM app_smac_attachment_t;
 
 -- ------------------------------------------------------------- PACKAGE SPEC
-CREATE OR REPLACE PACKAGE nws_smac_pkg IS
+CREATE OR REPLACE PACKAGE app_smac_pkg IS
 
     -- process_data / get_data : p_method, p_entity_type ('HDR'/'DTL') and p_primarykey arrive encrypted
     -- get_data_detail         : p_entity_type plain, p_header_id encrypted
@@ -264,11 +264,11 @@ CREATE OR REPLACE PACKAGE nws_smac_pkg IS
         p_output        OUT SYS_REFCURSOR
     );
 
-END nws_smac_pkg;
+END app_smac_pkg;
 /
 
 -- ------------------------------------------------------------- PACKAGE BODY
-CREATE OR REPLACE PACKAGE BODY nws_smac_pkg IS
+CREATE OR REPLACE PACKAGE BODY app_smac_pkg IS
 
     -- Decrypts a short token; p_err_code = 'S' or 'E'
     PROCEDURE decrypt_token (
@@ -325,18 +325,18 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_pkg IS
     BEGIN
         SELECT smac_hdr_id
           INTO lv_id
-          FROM nws_smac_hdr_t
+          FROM app_smac_hdr_t
          WHERE smac_hdr_id = p_hdr_id
            FOR UPDATE;
     END lock_header;
 
 
-    -- Reference number, restarting each year (counter: nws_ref_counter_t)
+    -- Reference number, restarting each year (counter: app_ref_counter_t)
     FUNCTION next_ref_number (p_hdr_id IN NUMBER) RETURN VARCHAR2 IS
         lv_year NUMBER;
         lv_no   NUMBER;
     BEGIN
-        nws_ref_number_pkg.next_number('SMAC_REQUEST', lv_year, lv_no);
+        app_ref_number_pkg.next_number('SMAC_REQUEST', lv_year, lv_no);
 
         RETURN 'SMAC-' || p_hdr_id || '-' || lv_year || '-' || LPAD(lv_no, GREATEST(3, LENGTH(lv_no)), '0');
     END next_ref_number;
@@ -405,8 +405,8 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_pkg IS
 ```
 
 
-## B. NWS_SMAC_PKG – `delete_data`
-**Source file:** `04_NWS_SMAC_PKG.sql` (lines 858-914)
+## B. APP_SMAC_PKG – `delete_data`
+**Source file:** `04_APP_SMAC_PKG.sql` (lines 858-914)
 
 ```sql
     -- =========================================================== DELETE_DATA
@@ -423,9 +423,9 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_pkg IS
         lv_id := TO_NUMBER(p_primarykey);
 
         IF p_entity_type = 'HDR' THEN
-            DELETE FROM nws_smac_attachment_t WHERE transaction_id = lv_id;
-            DELETE FROM nws_smac_dtl_t WHERE smac_hdr_id = lv_id;
-            DELETE FROM nws_smac_hdr_t WHERE smac_hdr_id = lv_id;
+            DELETE FROM app_smac_attachment_t WHERE transaction_id = lv_id;
+            DELETE FROM app_smac_dtl_t WHERE smac_hdr_id = lv_id;
+            DELETE FROM app_smac_hdr_t WHERE smac_hdr_id = lv_id;
 
             IF SQL%ROWCOUNT = 0 THEN
                 ROLLBACK;
@@ -437,7 +437,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_pkg IS
         ELSIF p_entity_type = 'DTL' THEN
             SELECT MAX(smac_hdr_id)
               INTO lv_hdr_id
-              FROM nws_smac_dtl_t
+              FROM app_smac_dtl_t
              WHERE smac_dtl_id = lv_id;
 
             IF lv_hdr_id IS NULL THEN
@@ -448,7 +448,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_pkg IS
 
             lock_header(lv_hdr_id);
 
-            DELETE FROM nws_smac_dtl_t WHERE smac_dtl_id = lv_id;
+            DELETE FROM app_smac_dtl_t WHERE smac_dtl_id = lv_id;
 
         ELSE
             p_err_code := 'E';
@@ -468,14 +468,14 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_pkg IS
 ```
 
 
-## C. NWS_SMAC_PKG – ORDS module (`/smacrequest/`) + JSON payload samples
-**Source file:** `04_NWS_SMAC_PKG.sql` (lines 1159-1309)
+## C. APP_SMAC_PKG – ORDS module (`/smacrequest/`) + JSON payload samples
+**Source file:** `04_APP_SMAC_PKG.sql` (lines 1159-1309)
 
 ```sql
 -- --------------------------------------------------------------- ORDS MODULE
 -- Base path /smacrequest/ : search (POST), process (POST), dtl (GET)
 DECLARE
-  c_module CONSTANT VARCHAR2(30) := 'NWSSmac';
+  c_module CONSTANT VARCHAR2(30) := 'APPSmac';
 
   PROCEDURE add_param (
     p_pattern VARCHAR2, p_method VARCHAR2, p_name VARCHAR2, p_bind VARCHAR2,
@@ -510,7 +510,7 @@ BEGIN
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_pkg.get_data(
+  app_smac_pkg.get_data(
     p_entity_type   => :P_ENTITY_TYPE,
     p_data          => :body,
     out_status      => :OUT_STATUS,
@@ -539,7 +539,7 @@ END;');
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_pkg.process_data(
+  app_smac_pkg.process_data(
     p_method        => :P_METHOD,
     p_entity_type   => :P_ENTITY_TYPE,
     p_primarykey    => :P_PRIMARYKEY,
@@ -564,7 +564,7 @@ END;');
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_pkg.get_data_detail(
+  app_smac_pkg.get_data_detail(
     p_entity_type   => :P_ENTITY_TYPE,
     p_header_id     => :P_HEADER_ID,
     p_detail_id     => :P_DETAIL_ID,
@@ -594,7 +594,7 @@ END;
     "status_id":1,"requester_guid":"GUID123","supplier_id":1001,
     "supplier_number":"SUP001","supplier_name":"ABC LLC",
     "smac_request_type":"NEW","material_category_code":"CAT001",
-    "material_category_name":"Pipes","accuracy_accept":"Y","nws_terms_accept":"Y",
+    "material_category_name":"Pipes","accuracy_accept":"Y","app_terms_accept":"Y",
     "created_by":"user@example.com","last_updated_by":"user@example.com",
     "last_updated_login":"user@example.com"}
 
@@ -626,12 +626,12 @@ END;
 ```
 
 
-## D. NWS_SMAC_PAYMENT_PKG – package spec, helpers (`lock_header`, `refresh_totals`, `next_ref_number`), `process_data`
-**Source file:** `03_NWS_SMAC_PAYMENT_PKG.sql` (lines 103-317)
+## D. APP_SMAC_PAYMENT_PKG – package spec, helpers (`lock_header`, `refresh_totals`, `next_ref_number`), `process_data`
+**Source file:** `03_APP_SMAC_PAYMENT_PKG.sql` (lines 103-317)
 
 ```sql
 -- ------------------------------------------------------------- PACKAGE SPEC
-CREATE OR REPLACE PACKAGE nws_smac_payment_pkg IS
+CREATE OR REPLACE PACKAGE app_smac_payment_pkg IS
 
     -- process_data / get_data : p_method, p_entity_type ('HDR'/'DTL') and p_primarykey arrive encrypted
     -- get_data_detail         : p_entity_type plain, p_header_id encrypted
@@ -689,11 +689,11 @@ CREATE OR REPLACE PACKAGE nws_smac_payment_pkg IS
         p_output        OUT SYS_REFCURSOR
     );
 
-END nws_smac_payment_pkg;
+END app_smac_payment_pkg;
 /
 
 -- ------------------------------------------------------------- PACKAGE BODY
-CREATE OR REPLACE PACKAGE BODY nws_smac_payment_pkg IS
+CREATE OR REPLACE PACKAGE BODY app_smac_payment_pkg IS
 
     -- Decrypts a short token; p_err_code = 'S' or 'E'
     PROCEDURE decrypt_token (
@@ -750,7 +750,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_payment_pkg IS
     BEGIN
         SELECT smac_payment_hdr_id
           INTO lv_id
-          FROM nws_smac_payment_hdr_t
+          FROM app_smac_payment_hdr_t
          WHERE smac_payment_hdr_id = p_hdr_id
            FOR UPDATE;
     END lock_header;
@@ -762,10 +762,10 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_payment_pkg IS
         p_login  IN VARCHAR2
     ) IS
     BEGIN
-        UPDATE nws_smac_payment_hdr_t h
+        UPDATE app_smac_payment_hdr_t h
            SET (h.no_of_line, h.total_amount) =
                (SELECT COUNT(*), NVL(SUM(d.product_amount), 0)
-                  FROM nws_smac_payment_dtl_t d
+                  FROM app_smac_payment_dtl_t d
                  WHERE d.smac_payment_hdr_id = p_hdr_id),
                h.last_updated_by    = NVL(p_user, h.last_updated_by),
                h.last_updated_date  = SYSDATE,
@@ -773,12 +773,12 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_payment_pkg IS
          WHERE h.smac_payment_hdr_id = p_hdr_id;
     END refresh_totals;
 
-    -- Reference number, restarting each year (counter: nws_ref_counter_t)
+    -- Reference number, restarting each year (counter: app_ref_counter_t)
     FUNCTION next_ref_number RETURN VARCHAR2 IS
         lv_year NUMBER;
         lv_no   NUMBER;
     BEGIN
-        nws_ref_number_pkg.next_number('SMAC_PAYMENT', lv_year, lv_no);
+        app_ref_number_pkg.next_number('SMAC_PAYMENT', lv_year, lv_no);
 
         RETURN 'SMAC-PAY-' || lv_year || '-' || LPAD(lv_no, GREATEST(6, LENGTH(lv_no)), '0');
     END next_ref_number;
@@ -847,8 +847,8 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_payment_pkg IS
 ```
 
 
-## E. NWS_SMAC_PAYMENT_PKG – `delete_data`
-**Source file:** `03_NWS_SMAC_PAYMENT_PKG.sql` (lines 695-753)
+## E. APP_SMAC_PAYMENT_PKG – `delete_data`
+**Source file:** `03_APP_SMAC_PAYMENT_PKG.sql` (lines 695-753)
 
 ```sql
     -- =========================================================== DELETE_DATA
@@ -865,8 +865,8 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_payment_pkg IS
         lv_id := TO_NUMBER(p_primarykey);
 
         IF p_entity_type = 'HDR' THEN
-            DELETE FROM nws_smac_payment_dtl_t WHERE smac_payment_hdr_id = lv_id;
-            DELETE FROM nws_smac_payment_hdr_t WHERE smac_payment_hdr_id = lv_id;
+            DELETE FROM app_smac_payment_dtl_t WHERE smac_payment_hdr_id = lv_id;
+            DELETE FROM app_smac_payment_hdr_t WHERE smac_payment_hdr_id = lv_id;
 
             IF SQL%ROWCOUNT = 0 THEN
                 ROLLBACK;
@@ -878,7 +878,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_payment_pkg IS
         ELSIF p_entity_type = 'DTL' THEN
             SELECT MAX(smac_payment_hdr_id)
               INTO lv_hdr_id
-              FROM nws_smac_payment_dtl_t
+              FROM app_smac_payment_dtl_t
              WHERE smac_payment_dtl_id = lv_id;
 
             IF lv_hdr_id IS NULL THEN
@@ -889,7 +889,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_payment_pkg IS
 
             lock_header(lv_hdr_id);
 
-            DELETE FROM nws_smac_payment_dtl_t WHERE smac_payment_dtl_id = lv_id;
+            DELETE FROM app_smac_payment_dtl_t WHERE smac_payment_dtl_id = lv_id;
 
             refresh_totals(lv_hdr_id,
                            JSON_VALUE(p_data, '$.last_updated_by'),
@@ -912,14 +912,14 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_payment_pkg IS
 ```
 
 
-## F. NWS_SMAC_PAYMENT_PKG – ORDS module (`/smacpayment/`)
-**Source file:** `03_NWS_SMAC_PAYMENT_PKG.sql` (lines 984-1200)
+## F. APP_SMAC_PAYMENT_PKG – ORDS module (`/smacpayment/`)
+**Source file:** `03_APP_SMAC_PAYMENT_PKG.sql` (lines 984-1200)
 
 ```sql
 -- --------------------------------------------------------------- ORDS MODULE
 -- Base path /smacpayment/ : search (POST), process (POST), dtl (GET)
 DECLARE
-  c_module CONSTANT VARCHAR2(30) := 'NWSSmacPayment';
+  c_module CONSTANT VARCHAR2(30) := 'APPSmacPayment';
 
   PROCEDURE add_param (
     p_pattern VARCHAR2, p_method VARCHAR2, p_name VARCHAR2, p_bind VARCHAR2,
@@ -954,7 +954,7 @@ BEGIN
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_payment_pkg.get_data(
+  app_smac_payment_pkg.get_data(
     p_entity_type   => :P_ENTITY_TYPE,
     p_data          => :body,
     out_status      => :OUT_STATUS,
@@ -983,7 +983,7 @@ END;');
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_payment_pkg.process_data(
+  app_smac_payment_pkg.process_data(
     p_method        => :P_METHOD,
     p_entity_type   => :P_ENTITY_TYPE,
     p_primarykey    => :P_PRIMARYKEY,
@@ -1008,7 +1008,7 @@ END;');
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_payment_pkg.get_data_detail(
+  app_smac_payment_pkg.get_data_detail(
     p_entity_type   => :P_ENTITY_TYPE,
     p_header_id     => :P_HEADER_ID,
     p_detail_id     => :P_DETAIL_ID,

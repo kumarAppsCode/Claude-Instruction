@@ -1,11 +1,11 @@
-# R13 – Reference number counter (`nws_ref_number_pkg`)
+# R13 – Reference number counter (`app_ref_number_pkg`)
 
 **Part of:** `01_MAIN_Master_Instructions.md` · **Mapping:** `04_Code_Mapping.md` · **Status:** DRAFT for review
 
 **Level:** Server · **Technology:** SQL / PL-SQL · **Run order:** 1 (before any package that calls it)
 
 ## Purpose
-One counter row per application code and year (Oman time, `Asia/Muscat`). `next_number(appl_code, year, number)` returns the year and the next number.
+One counter row per application code and year (local time, `<Region/City>`). `next_number(appl_code, year, number)` returns the year and the next number.
 
 ## Rules
 - **No COMMIT inside.** The counter row stays locked until the caller commits or rolls back, so a failed save does not use up a number.
@@ -16,7 +16,7 @@ One counter row per application code and year (Oman time, `Asia/Muscat`). `next_
 Only the `appl_code` literal passed by the caller (`'SMAC_REQUEST'`, `'SMAC_PAYMENT'`, …) and the reference format.
 
 ## Code (SAMPLE)
-**Source file:** `02a_NWS_REF_NUMBER_PKG.sql`
+**Source file:** `02a_APP_REF_NUMBER_PKG.sql`
 
 ```sql
 set define off;
@@ -24,16 +24,16 @@ set define off;
 -- COMMON REFERENCE NUMBER COUNTER : one row per application code and year
 -- Run this before the packages that use it.
 -- ============================================================================
-CREATE TABLE nws_ref_counter_t (
+CREATE TABLE app_ref_counter_t (
     appl_code    VARCHAR2(60) NOT NULL,
     ref_year     NUMBER(4)    NOT NULL,
     last_number  NUMBER       NOT NULL,
-    CONSTRAINT nws_ref_counter_pk PRIMARY KEY (appl_code, ref_year)
+    CONSTRAINT app_ref_counter_pk PRIMARY KEY (appl_code, ref_year)
 );
 
-CREATE OR REPLACE PACKAGE nws_ref_number_pkg IS
+CREATE OR REPLACE PACKAGE app_ref_number_pkg IS
 
-    -- Returns the year (Oman time) and the next number for the application code.
+    -- Returns the year (local time) and the next number for the application code.
     -- No COMMIT here: the counter row stays locked until the caller commits or
     -- rolls back, so a failed save does not use up a number.
     PROCEDURE next_number (
@@ -42,22 +42,22 @@ CREATE OR REPLACE PACKAGE nws_ref_number_pkg IS
         p_number    OUT NUMBER
     );
 
-END nws_ref_number_pkg;
+END app_ref_number_pkg;
 /
 
-CREATE OR REPLACE PACKAGE BODY nws_ref_number_pkg IS
+CREATE OR REPLACE PACKAGE BODY app_ref_number_pkg IS
 
     PROCEDURE next_number (
         p_appl_code IN  VARCHAR2,
         p_year      OUT NUMBER,
         p_number    OUT NUMBER
     ) IS
-        lv_appl_code nws_ref_counter_t.appl_code%TYPE := UPPER(TRIM(p_appl_code));
-        lv_year      NUMBER := EXTRACT(YEAR FROM SYSTIMESTAMP AT TIME ZONE 'Asia/Muscat');
+        lv_appl_code app_ref_counter_t.appl_code%TYPE := UPPER(TRIM(p_appl_code));
+        lv_year      NUMBER := EXTRACT(YEAR FROM SYSTIMESTAMP AT TIME ZONE '<Region/City>');
         lv_number    NUMBER;
     BEGIN
         LOOP
-            UPDATE nws_ref_counter_t
+            UPDATE app_ref_counter_t
                SET last_number = last_number + 1
              WHERE appl_code = lv_appl_code
                AND ref_year  = lv_year
@@ -66,7 +66,7 @@ CREATE OR REPLACE PACKAGE BODY nws_ref_number_pkg IS
             EXIT WHEN SQL%ROWCOUNT = 1;
 
             BEGIN
-                INSERT INTO nws_ref_counter_t (appl_code, ref_year, last_number)
+                INSERT INTO app_ref_counter_t (appl_code, ref_year, last_number)
                 VALUES (lv_appl_code, lv_year, 1);
 
                 lv_number := 1;
@@ -81,9 +81,9 @@ CREATE OR REPLACE PACKAGE BODY nws_ref_number_pkg IS
         p_number := lv_number;
     END next_number;
 
-END nws_ref_number_pkg;
+END app_ref_number_pkg;
 /
 
-SHOW ERRORS PACKAGE BODY nws_ref_number_pkg
+SHOW ERRORS PACKAGE BODY app_ref_number_pkg
 ```
 

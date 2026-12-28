@@ -1,8 +1,8 @@
-# R16 – Attachments: `nws_smac_attachment_pkg` + ORDS module `/smacattachment/`
+# R16 – Attachments: `app_smac_attachment_pkg` + ORDS module `/smacattachment/`
 
 **Part of:** `01_MAIN_Master_Instructions.md` · **Mapping:** `04_Code_Mapping.md` · **Status:** DRAFT for review
 
-**Level:** Server (+ VBCS client chains not yet provided) · **Technology:** SQL / PL-SQL + ORDS · **Run order:** after `NWS_SMAC_PKG.sql` (that script creates the attachment sequence, table and view)
+**Level:** Server (+ VBCS client chains not yet provided) · **Technology:** SQL / PL-SQL + ORDS · **Run order:** after `APP_SMAC_PKG.sql` (that script creates the attachment sequence, table and view)
 
 ## Contract
 | Template | Method | Headers (each value encrypted by VBCS unless noted) | Body | Returns |
@@ -22,25 +22,25 @@
 - `get_data` / `download_attachment` always open a cursor (empty cursor on error).
 
 ## Per-application change
-Parent table in the existence check (`nws_smac_hdr_t` → your table), table / sequence / view names, ORDS module name and base path, status lookup (`'STATUS','DRA'`), allowed categories if different.
+Parent table in the existence check (`app_smac_hdr_t` → your table), table / sequence / view names, ORDS module name and base path, status lookup (`'STATUS','DRA'`), allowed categories if different.
 
 ## VBCS side
 No client chains were uploaded for attachments yet (`authCodeAttach` constant exists in the app JSON, R02). When provided, add them to R16 as SAMPLE blocks; they must follow MAIN §7 (try / catch / finally, fresh token per call).
 
 ## Code (SAMPLE – columns will change)
-**Source file:** `04a_NWS_SMAC_ATTACHMENT_PKG.sql`
+**Source file:** `04a_APP_SMAC_ATTACHMENT_PKG.sql`
 
 ```sql
 -- ============================================================================
 -- SMAC ATTACHMENT : package, ORDS
 -- Auth: FS_PORTAL_UTILITY_PKG (one-time token); values: FS_SECURITY_PKG
--- transaction_id = nws_smac_hdr_t.smac_hdr_id
+-- transaction_id = app_smac_hdr_t.smac_hdr_id
 -- ============================================================================
 SET DEFINE OFF
 
--- Run NWS_SMAC_PKG.sql first: it creates the attachment sequence, table and view.
+-- Run APP_SMAC_PKG.sql first: it creates the attachment sequence, table and view.
 
-CREATE OR REPLACE PACKAGE nws_smac_attachment_pkg IS
+CREATE OR REPLACE PACKAGE app_smac_attachment_pkg IS
 
     PROCEDURE upload_file (
         p_auth_token        IN  VARCHAR2,
@@ -102,10 +102,10 @@ CREATE OR REPLACE PACKAGE nws_smac_attachment_pkg IS
         p_output            OUT SYS_REFCURSOR
     );
 
-END nws_smac_attachment_pkg;
+END app_smac_attachment_pkg;
 /
 
-CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
+CREATE OR REPLACE PACKAGE BODY app_smac_attachment_pkg IS
 
     c_max_file_size CONSTANT NUMBER := 10485760; -- 10 MB
 
@@ -179,19 +179,19 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
         p_err_msg           OUT VARCHAR2
     ) IS
         lv_id             NUMBER;
-        lv_name           nws_smac_attachment_t.document_name%TYPE;
-        lv_category       nws_smac_attachment_t.document_category%TYPE;
-        lv_url            nws_smac_attachment_t.url%TYPE;
-        lv_description    nws_smac_attachment_t.description%TYPE;
-        lv_created_by     nws_smac_attachment_t.created_by%TYPE;
+        lv_name           app_smac_attachment_t.document_name%TYPE;
+        lv_category       app_smac_attachment_t.document_category%TYPE;
+        lv_url            app_smac_attachment_t.url%TYPE;
+        lv_description    app_smac_attachment_t.description%TYPE;
+        lv_created_by     app_smac_attachment_t.created_by%TYPE;
         lv_transaction_id NUMBER;
         lv_reference_id   NUMBER;
-        lv_doc_type       nws_smac_attachment_t.document_type%TYPE;
-        lv_type           nws_smac_attachment_t.type%TYPE;
-        lv_title          nws_smac_attachment_t.title%TYPE;
-        lv_appl_code      nws_smac_attachment_t.appl_code%TYPE;
-        lv_reference_type nws_smac_attachment_t.reference_type%TYPE;
-        lv_mime_type      nws_smac_attachment_t.mime_type%TYPE;
+        lv_doc_type       app_smac_attachment_t.document_type%TYPE;
+        lv_type           app_smac_attachment_t.type%TYPE;
+        lv_title          app_smac_attachment_t.title%TYPE;
+        lv_appl_code      app_smac_attachment_t.appl_code%TYPE;
+        lv_reference_type app_smac_attachment_t.reference_type%TYPE;
+        lv_mime_type      app_smac_attachment_t.mime_type%TYPE;
         lv_size           NUMBER := NVL(DBMS_LOB.getlength(p_document_file), 0);
         lv_status_id      NUMBER;
         lv_count          NUMBER;
@@ -244,7 +244,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
             RETURN;
         END IF;
 
-        SELECT COUNT(*) INTO lv_count FROM nws_smac_hdr_t WHERE smac_hdr_id = lv_transaction_id;
+        SELECT COUNT(*) INTO lv_count FROM app_smac_hdr_t WHERE smac_hdr_id = lv_transaction_id;
 
         IF lv_count = 0 THEN
             fail('SMAC request not found - ID: ' || lv_transaction_id);
@@ -252,15 +252,15 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
         END IF;
 
         BEGIN
-            lv_status_id := nws_utility_pkg.get_lookup_value_id('STATUS', 'DRA');
+            lv_status_id := app_utility_pkg.get_lookup_value_id('STATUS', 'DRA');
         EXCEPTION
             WHEN OTHERS THEN
                 lv_status_id := NULL;
         END;
 
-        lv_id := nws_smac_attachment_s.NEXTVAL;
+        lv_id := app_smac_attachment_s.NEXTVAL;
 
-        INSERT INTO nws_smac_attachment_t (
+        INSERT INTO app_smac_attachment_t (
             document_id, object_version_num, document_name,
             document_category, document_type, description,
             document_file, file_size, mime_type,
@@ -305,13 +305,13 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
     ) IS
         lv_id      NUMBER;
         lv_version NUMBER;
-        lv_name    nws_smac_attachment_t.document_name%TYPE;
-        lv_user    nws_smac_attachment_t.last_updated_by%TYPE;
+        lv_name    app_smac_attachment_t.document_name%TYPE;
+        lv_user    app_smac_attachment_t.last_updated_by%TYPE;
         lv_size    NUMBER := NVL(DBMS_LOB.getlength(p_document_file), 0);
-        lv_doc_type    nws_smac_attachment_t.document_type%TYPE;
-        lv_description nws_smac_attachment_t.description%TYPE;
-        lv_title       nws_smac_attachment_t.title%TYPE;
-        lv_mime_type   nws_smac_attachment_t.mime_type%TYPE;
+        lv_doc_type    app_smac_attachment_t.document_type%TYPE;
+        lv_description app_smac_attachment_t.description%TYPE;
+        lv_title       app_smac_attachment_t.title%TYPE;
+        lv_mime_type   app_smac_attachment_t.mime_type%TYPE;
     BEGIN
         IF NOT valid_token(p_auth_token) THEN
             p_err_code := 'E';
@@ -345,7 +345,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
         END IF;
 
         -- an empty body keeps the existing file
-        UPDATE nws_smac_attachment_t
+        UPDATE app_smac_attachment_t
            SET document_name      = NVL(lv_name, document_name),
                mime_type          = NVL(lv_mime_type, mime_type),
                document_type      = NVL(lv_doc_type, document_type),
@@ -366,7 +366,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
         END IF;
 
         IF lv_size > 0 THEN
-            UPDATE nws_smac_attachment_t
+            UPDATE app_smac_attachment_t
                SET document_file = p_document_file,
                    file_size     = lv_size
              WHERE document_id = lv_id;
@@ -398,7 +398,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
 
         lv_id := TO_NUMBER(decrypt_value(p_document_id));
 
-        DELETE FROM nws_smac_attachment_t WHERE document_id = lv_id;
+        DELETE FROM app_smac_attachment_t WHERE document_id = lv_id;
 
         IF SQL%ROWCOUNT = 0 THEN
             p_err_code := 'E';
@@ -478,7 +478,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
 
         SELECT COUNT(*)
           INTO out_total_count
-          FROM nws_smac_attachment_v v
+          FROM app_smac_attachment_v v
          WHERE (lv_document_id IS NULL OR v.document_id = lv_document_id)
            AND (lv_transaction_id IS NULL OR v.transaction_id = lv_transaction_id)
            AND (lv_reference_id IS NULL OR v.reference_id = lv_reference_id)
@@ -495,7 +495,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
                    v.transaction_id, v.reference_type, v.reference_id,
                    v.storage_path, v.status_id, v.additional_info,
                    v.created_by, v.created_date, v.last_updated_by, v.last_updated_date, v.last_updated_login
-              FROM nws_smac_attachment_v v
+              FROM app_smac_attachment_v v
              WHERE (lv_document_id IS NULL OR v.document_id = lv_document_id)
                AND (lv_transaction_id IS NULL OR v.transaction_id = lv_transaction_id)
                AND (lv_reference_id IS NULL OR v.reference_id = lv_reference_id)
@@ -539,7 +539,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
 
         lv_id := TO_NUMBER(decrypt_value(p_document_id));
 
-        SELECT COUNT(*) INTO lv_count FROM nws_smac_attachment_t WHERE document_id = lv_id;
+        SELECT COUNT(*) INTO lv_count FROM app_smac_attachment_t WHERE document_id = lv_id;
 
         IF lv_count = 0 THEN
             fail('Record not found');
@@ -549,7 +549,7 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
         OPEN p_output FOR
             SELECT document_id, document_name, document_type, mime_type,
                    document_category, url, title, file_size, document_file
-              FROM nws_smac_attachment_t
+              FROM app_smac_attachment_t
              WHERE document_id = lv_id;
 
         p_err_code := 'S';
@@ -559,15 +559,15 @@ CREATE OR REPLACE PACKAGE BODY nws_smac_attachment_pkg IS
             fail('Unexpected error in download_attachment: ' || SQLERRM);
     END download_attachment;
 
-END nws_smac_attachment_pkg;
+END app_smac_attachment_pkg;
 /
 
-SHOW ERRORS PACKAGE nws_smac_attachment_pkg
-SHOW ERRORS PACKAGE BODY nws_smac_attachment_pkg
+SHOW ERRORS PACKAGE app_smac_attachment_pkg
+SHOW ERRORS PACKAGE BODY app_smac_attachment_pkg
 
 -- --------------------------------------------------------------- ORDS MODULE
 DECLARE
-  c_module CONSTANT VARCHAR2(30) := 'NWSSmacAttachment';
+  c_module CONSTANT VARCHAR2(30) := 'APPSmacAttachment';
 
   PROCEDURE add_param (
     p_pattern VARCHAR2, p_method VARCHAR2, p_name VARCHAR2, p_bind VARCHAR2,
@@ -601,7 +601,7 @@ BEGIN
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_attachment_pkg.upload_file(
+  app_smac_attachment_pkg.upload_file(
     p_auth_token        => :AUTH_TOKEN,
     p_document_name     => :P_DOCUMENT_NAME,
     p_document_category => :P_DOCUMENT_CATEGORY,
@@ -647,7 +647,7 @@ END;');
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_attachment_pkg.update_file(
+  app_smac_attachment_pkg.update_file(
     p_auth_token        => :AUTH_TOKEN,
     p_document_id       => :P_DOCUMENT_ID,
     p_document_name     => :P_DOCUMENT_NAME,
@@ -681,7 +681,7 @@ END;');
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_attachment_pkg.delete_data(
+  app_smac_attachment_pkg.delete_data(
     p_auth_token        => :AUTH_TOKEN,
     p_document_id       => :P_DOCUMENT_ID,
     p_err_code          => :P_ERR_CODE,
@@ -702,7 +702,7 @@ END;');
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_attachment_pkg.get_data(
+  app_smac_attachment_pkg.get_data(
     p_auth_token        => :AUTH_TOKEN,
     p_data              => :body,
     out_status          => :OUT_STATUS,
@@ -730,7 +730,7 @@ END;');
       p_items_per_page => 0,
       p_source         =>
 'BEGIN
-  nws_smac_attachment_pkg.download_attachment(
+  app_smac_attachment_pkg.download_attachment(
     p_auth_token        => :AUTH_TOKEN,
     p_document_id       => :P_DOCUMENT_ID,
     p_err_code          => :P_ERR_CODE,
