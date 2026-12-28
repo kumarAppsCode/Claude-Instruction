@@ -36,6 +36,7 @@ VBCS_Master_Framework/
    │  ├─ R16_Attachment_Package_ORDS.md                 attachments + ORDS
    │  └─ R17_Security_Token_Header_Contract.md          fs_security_pkg / fs_portal_utility_pkg / headers
    │  └─ R19_Oracle_Database_Reference_Generic.md       tables, indexes, views, comments, findings
+   │  └─ R20_ORDS_EndPoint_Build_And_Test_List.md  ORDS module build + end point test list
    ├─ page-add-edit/
    │  └─ R18_AddEdit_Advanced_Page.md       Add / Edit page: layouts, toolbar, save, approval, child tables, attachments
    └─ pending/
@@ -58,5 +59,6 @@ VBCS_Master_Framework/
 5. Where PAYMENT / SMAC packages are long, R15 embeds spec, helpers, `process_data`, `delete_data` and the ORDS module in full and points to the source for the long `post/put/get` bodies.
 
 ## Changelog
+- 2026-12-28 – v3.3: R20 ORDS end point build and test list added.
 - 2026-12-08 – v3: added `VBCS_SmartSearch_UI_CSS_Guardrail.md`; R03 without `authCodeAc`; MAIN, checklist, code mapping, R02 updated.
 - 2026-12-14 – v3.2: R19 generic database reference added.
