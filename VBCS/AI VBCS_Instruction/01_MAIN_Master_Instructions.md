@@ -300,6 +300,8 @@ Ask one clear question set (Add/Edit templates: one question at a time) about: E
 | R15 | `reference/ords-plsql/R15_Header_Detail_Package_ORDS.md` | SQL/PLSQL + ORDS | header + detail (SMAC request, payment) |
 | R16 | `reference/ords-plsql/R16_Attachment_Package_ORDS.md` | SQL/PLSQL + ORDS | attachments |
 | R17 | `reference/ords-plsql/R17_Security_Token_Header_Contract.md` | SQL/PLSQL | `fs_security_pkg`, `fs_portal_utility_pkg`, headers |
+| R19 | `reference/ords-plsql/R19_Oracle_Database_Reference_Generic.md` | SQL/PLSQL | tables, indexes, views, comments |
+| R20 | `reference/ords-plsql/R20_ORDS_EndPoint_Build_And_Test_List.md` | ORDS | module build + end point test list |
 | R18 | `reference/page-add-edit/R18_AddEdit_Advanced_Page.md` | VBCS Page + Flow | Advanced Add / Edit page (oj-sp-advanced-create-edit) |
 | – | `reference/pending/README_Pending.md` | – | Add/Edit page, OIC, APEX (not yet provided) |
 
@@ -313,5 +315,6 @@ A reusable Oracle VBCS / Fusion VBS framework: for every new application the use
 ---
 
 ## Changelog
+- 2026-12-28 – v3.3: R19 and R20 added to the registry (Section 14).
 - 2026-12-08 – v3: workflow ends with a Test list; checklist without tick boxes (Claude fills, user reviews); JSON per level generated from user samples; endpoint id format `<ExtensionID>:<service>/<endpoint>`; `authCodeAc` removed, `authCode` / `authCodeAttach` optional; `developerUser` removed; `appType` default `LOCAL_DEV`; `secretKey` default documented (user-approved exception to §4.4); search / export header `x-entity-type`; new `VBCS_SmartSearch_UI_CSS_Guardrail.md` (buttons, SDP endpoint + fetchChain, table templates, frozenEdge, Smart Search wiring, new `clearAllSmartSearchChips`, `onResetAc`, `onExportAC`).
 - v2: initial framework set.
