@@ -601,7 +601,7 @@ R18C §4 + R18A §7 + R18B §10 + the 16 items above. Report to you: files read 
 | `R18C_AddEdit_New_Chat_Prompt.md` | §1 file list; §3 table | add R18D to the read list; add corrections 17–33 = C1–C17 |
 | `04_Code_Mapping.md` / `00_README_Index.md` | page-add-edit rows / tree | add R18D; New LOV / SDP row: fetch chain pattern = R18D C17 |
 | `02_Development_Checklist.md`, `SMAC_Payment_Approval_Checklist.md` | new section | "Sample UI flow" (C1); toolbar matrix (C8) |
-| `R02_App_JSON_Types_Variables_Constants.md` | `secretKey` default | documented exception for the application JSON only; never copy into page code or answers. Decide whether to keep or replace with a constant name |
+| `R02_App_JSON_Types_Variables_Constants.md` | `secretKey` default | masked as `<SECRET_KEY>`; never copy the real value into documents or answers |
 | `R02`, `R14`, `R15` | sample e-mails other than `zz.xx@yee.com` | replace with `zz.xx@yee.com` (C3) |
 | `VBCS_SmartSearch_UI_CSS_Guardrail.md` | §2 fetch chain template | remove "⚠ CHECK THIS", mark `getMaterialFetch` as the confirmed sample, use the C17 pattern; search parameter = `searchVal` |
 

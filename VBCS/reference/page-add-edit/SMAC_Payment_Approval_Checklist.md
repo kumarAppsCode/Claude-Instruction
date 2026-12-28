@@ -1,7 +1,7 @@
 # SMAC Payment Add / Edit – Approval Checklist (Step 2 – for your review)
 
 > App: SmacApplication · Page: `main-payment-addedit-page` (v4.3 – layout accepted)
-> Header `NWS_SMAC_PAYMENT_HDR_T` · Lines: product lines · Service connection `site_SmacApplication` (service `ords`)
+> Header `APP_SMAC_PAYMENT_HDR_T` · Lines: product lines · Service connection `site_SmacApplication` (service `ords`)
 > Framework: R18 v3 + R18A v2 (pattern **P1** – `R18A_P1_Section_Cards_CIC.md`) + R18B + R18C. **No approval code is written until you fill §3 and write "approved".**
 
 ---

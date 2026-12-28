@@ -67,7 +67,7 @@ No `table-header-bar` / `table-title` app.css classes and no invented hint text 
 <!-- ==================== Footer Total - <field> - End ====================== -->
 ```
 3. Export: every amount column `type: 'number', total: true` (guardrail §8 adds the total row; export loads all lines so it equals the footer).
-4. Oman format: OMR, 3 decimals, `1,234,567.890`.
+4. Amount format: CUR, 3 decimals, `1,234,567.890`.
 
 ### Rule 4 – Toolbar in JS (CIC pattern)
 `secondary-actions="[[ $variables.aToolGeneric ]]"`; array built by `$flow.functions.getToolBarNew(...)` (CIC FlowModule, §7.1); one dispatcher chain with `switch(actionId)` (§7.2); every dialog has its own Open (handler) / Ok / Cancel chain. No static toolbar constants for new pages (S4 page load still assigns `toolDraft` / `toolDraftSup` on CREATE – replace with `getToolBarNew` called with status `DRA`).
@@ -376,7 +376,7 @@ Paging bar under each child table (R07): Prev disabled when `in_offset === '0'`,
 | `validateFormJs` + `checkNullOrUndefined` (S1 version) | S1 | business required fields |
 | `handleValidationError(groupId)` | S2 / S3 | `showMessages` + `focusOn` |
 | `endUserAttachment(docs)` / `validateAttachments` | S1 / S2 | required documents |
-| `calculateTotal`, `calculateMultipleTotals`, `formatNumber` (Oman, 3 dp), `formatCurrency` (`OMR `) | S3 | Rule 3 |
+| `calculateTotal`, `calculateMultipleTotals`, `formatNumber` (3 dp), `formatCurrency` (`CUR `) | S3 | Rule 3 |
 | `numberToWordsWithDecimals` (Rials / Baisas) | S2 | amount in words |
 | `formatDateToISO`, `cleanDateFields`, `getMonthDifference` | S2 | dates |
 | `validateFile`, `validateFileType`, `getFileSizeLimit`, `formatFileSize` | S1 / S2 | uploads |
@@ -397,7 +397,7 @@ calculateMultipleTotals(data, fields) {
     return totals;
   } catch (e) { return {}; }
 }
-// Oman style 1,234,567.890
+// Amount style 1,234,567.890
 formatNumber(num) {
   try {
     if (num === null || num === undefined || num === '' || isNaN(num)) return '0.000';
@@ -405,7 +405,7 @@ formatNumber(num) {
   } catch (e) { return '0.000'; }
 }
 formatCurrency(num) {
-  return 'OMR ' + this.formatNumber(num);
+  return 'CUR ' + this.formatNumber(num);
 }
 // ==================== Amount Totals - End ======================
 ```
@@ -534,7 +534,7 @@ CREATE / EDIT open · approval mode (taskId) · each toolbar button per status �
 | Q1 | Endpoints / app type | You share endpoints per app; used as given. |
 | Q2 | Theme | Keep app theme; change only when you give the colour. |
 | Q3 | Totals | Child data filtered by header id; footer = grand total of all lines (`P_TOTALS` from ORDS, fallback page sum). |
-| Q4 | Number format | Oman: OMR, 3 decimals, `1,234,567.890`. |
+| Q4 | Number format | [Country]: CUR, 3 decimals, `1,234,567.890`. |
 | Q5 | Layout / edit model | By screen shape (§4); single form → train. |
 | Q6 | `approvalProcess.js` | Not used. PCS via ORDS endpoints + `submitPCSPayload` flow variable. |
 | Q7 | Toolbar | CIC `getToolBarNew` for all pages. |

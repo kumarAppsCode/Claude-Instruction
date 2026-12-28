@@ -139,7 +139,7 @@ With 2+ child tabs, repeat the `#<child>Content` selectors per tab (or list them
       user-assistance-density="compact" max-columns="1" direction="column">
       <oj-input-text label-hint="Status" style="width: 100%;" disabled="true" id="statusInput"
         value="[[ $functions.getStatusLabel($variables.<hdrVar>.status_code) ]]"></oj-input-text>
-      <oj-input-text label-hint="Total Amount (OMR)" placeholder="0.000" style="width: 100%;" disabled="true"
+      <oj-input-text label-hint="Total Amount (CUR)" placeholder="0.000" style="width: 100%;" disabled="true"
         id="totalAmountInput" class="oj-form-control-text-align-end"
         value="[[ $functions.formatNumber($variables.<hdrVar>.total_amount) ]]"></oj-input-text>
     </oj-form-layout>
