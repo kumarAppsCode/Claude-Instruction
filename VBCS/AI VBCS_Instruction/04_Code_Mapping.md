@@ -50,6 +50,7 @@ All source files below were uploaded as samples of ONE application. Names in the
 | R16 | `NWS_SMAC_ATTACHMENT_PKG.sql` | 4 | Attachments for any transaction | `transaction_id` target table, ORDS module |
 | R17 | `FS_SECURITY_PKG.sql`, `FS_PORTAL_UTILITY_PKG.sql` | before all | Shared by every package | none (shared; keys masked) |
 | R19 | `R19_Oracle_Database_Reference_Generic.md` | before R13–R17 | Need tables, indexes, views, column comments or the object list for a new app | prefix, table and column names, lookup types |
+| R20 | `R20_ORDS_EndPoint_Build_And_Test_List.md` | after tables + packages compile | Build the ORDS module and the end point test list (`<APP>_End_Points.md`) | module, base path, templates, headers, payloads |
 ## 5. Decision aids
 
 | Situation | Go to |
