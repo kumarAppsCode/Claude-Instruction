@@ -69,9 +69,12 @@ All source files below were uploaded as samples of ONE application. Names in the
 | Add / Edit Save fails, field disabled wrongly, id / status problem | R18D C4–C9, C16 |
 |Need DDL, indexes, views or column comments for a new table|R19, then R14 or R15
 |Check a package for missing mandatory-field messages|R19 section 13
+| Table and PL/SQL ready, need ORDS end points | R20 §4–§7, with R14 / R15 / R16 samples and R17 headers |
+| Need the end point list to test one by one | R20 §8–§11 |
 
 
 ## Changelog
+- 2026-12-28 – v3.3: R20 ORDS end point build and test list added.
 - 2026-12-14 – v3.1: R18D row and Add / Edit decision aids added.
 - 2026-12-08 – v3: guardrail added to R04 / R07 / Smart Search rows; R03 without `authCodeAc`; R08 / R11 / R01 overrides; filterCriterionListener row; decision aids updated.
 - 2026-12-16 – v3.2: R10B Smart Search corrections guardrail added (R06–R10 review of the SMAC Request Search page).
