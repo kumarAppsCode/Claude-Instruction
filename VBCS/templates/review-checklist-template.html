@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review before code</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#1d2b2c;font:14px/1.45 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}h1,h2{color:#01474d}h1{font-size:20px}h2{font-size:15px;margin:20px 0 8px}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th{background:#01474d;color:#fff;text-align:left;padding:7px}td{padding:7px;border-bottom:1px solid #d5dede;vertical-align:top;overflow-wrap:anywhere}
+select,input,textarea{width:100%;padding:6px;margin-bottom:3px;border:1px solid #c5d0d0;border-radius:6px;font:inherit;background:#fff}button{background:#01474d;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+.card{background:#fff;border:1px solid #d5dede;border-radius:8px;padding:10px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<main>
+<!-- Page heading -->
+<h1 id="title">Review before code</h1>
+<p>Mark each row OK, Change or Missing, add comments, then press Copy and paste the result in chat.</p>
+<!-- Sections built from DATA -->
+<div id="content"></div>
+<!-- Extra items -->
+<h2>Anything missing or to change</h2>
+<textarea id="extra" rows="3"></textarea>
+<p><button id="copyBtn">Copy</button></p>
+<textarea id="out" rows="10" readonly></textarea>
+</main>
+<script>
+/* Change only DATA for each application. No real endpoints, client names, IDs or scopes. */
+var DATA = {
+  sections: [
+    ['1. Files', [['App JSON / JS', '<what will change>'], ['Flow <flowId>', '<start page and pages>'], ['resources/data/<app>searchconfig.json', 'Smart Search filters']]],
+    ['2. Search page columns', [['Actions', 'Edit, Delete, <other>, About (disabled, not hidden)'], ['Reference', 'Opens add/edit'], ['Status', 'Badge']]],
+    ['3. Add/Edit layout', [['Header', '<sections>'], ['Tabs', '<lines, attachments, history>']]],
+    ['4. Buttons by status', [['<status / user>', '<buttons>']]],
+    ['5. Save and approve behaviour', [['<action>', '<steps>']]],
+    ['6. Dialogs', [['Delete', 'icon, title-bar, modeless; Open / Ok / Cancel chains'], ['Loading', 'Cannot be closed']]],
+    ['7. Endpoints', [['<use>', '<serviceConnection>/<endpointId>']]],
+    ['8. Variables, constants, chains, listeners', [['p_from_request_date / p_to_request_date', 'Date filter page variables'], ['<chainName>', '<purpose and listener>']]],
+    ['9. Server changes and assumptions', [['<item>', 'check this']]],
+    ['10. Tests', [['<test>', '<expected>']]]
+  ]
+};
+
+function el(tag, text, parent) {
+  var e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function table(head, parent) {
+  var t = el('table', '', el('div', '', parent));
+  t.parentNode.className = 'sc';
+  var tr = el('tr', '', t);
+  head.forEach(function (h) { el('th', h, tr); });
+  return t;
+}
+var content = document.getElementById('content');
+DATA.sections.forEach(function (section) {
+  el('h2', section[0], content);
+  var t = table(['Item', 'What will be generated', 'Review'], content);
+  section[1].forEach(function (row) {
+    var tr = el('tr', '', t);
+    tr.dataset.k = section[0] + ' - ' + row[0];
+    el('td', row[0], tr);
+    el('td', row[1], tr);
+    var cell = el('td', '', tr);
+    var sel = el('select', '', cell);
+    ['OK', 'Change', 'Missing'].forEach(function (v) { el('option', v, sel); });
+    el('input', '', cell).placeholder = 'comment';
+  });
+});
+document.getElementById('copyBtn').onclick = function () {
+  var lines = [];
+  document.querySelectorAll('tr[data-k]').forEach(function (r) {
+    var v = r.querySelector('select').value;
+    var c = r.querySelector('input').value;
+    if (v !== 'OK' || c) lines.push(r.dataset.k + ': ' + v + (c ? ' - ' + c : ''));
+  });
+  if (!lines.length && !document.getElementById('extra').value) lines.push('confirmed');
+  send(lines);
+};
+function send(lines) {
+  var extra = document.getElementById('extra').value;
+  if (extra) lines.push('Add: ' + extra);
+  var out = document.getElementById('out');
+  out.value = lines.join('\n');
+  out.select();
+  try { navigator.clipboard.writeText(out.value).catch(function () {}); } catch (e) {}
+}
+</script>
+</body>
+</html>
