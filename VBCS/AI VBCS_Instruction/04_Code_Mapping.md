@@ -5,6 +5,14 @@ All source files below were uploaded as samples of ONE application. Names in the
 
 > **v3 override:** `VBCS_SmartSearch_UI_CSS_Guardrail.md` replaces the `clearAllSmartSearchChips` (R01), `onResetAc` (R08) and `onExportAC` (R11) samples, and removes every `authCodeAc` call. When a row below says "also read the guardrail", read it before generating.
 
+## 0. All pages (read first)
+
+| File | Use when | Rule |
+|---|---|---|
+| `../vbcs-ui-guardrails.md` | Every page: dialogs, row action icons, comments, checklists, final check | Wins over R01-R18 where they differ |
+| `../templates/step2-checklist-template.html` | New application: questions before the plan | Fill `DATA` only |
+| `../templates/review-checklist-template.html` | Before any code: review list | Fill `DATA` only |
+
 ## 1. Application level
 
 | Ref | Source file(s) | Configured in VBCS | Use when | Per-app change |
