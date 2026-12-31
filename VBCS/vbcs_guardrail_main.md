@@ -9,6 +9,12 @@
    If a file is not found, search the project files and folders. If it is still unavailable,
    use the official Oracle documentation. Never claim a file exists or was read if you cannot access it.
    If two files conflict, tell me and ask which one wins. By default the framework wins.
+   Before creating or changing any page, also read `vbcs-ui-guardrails.md`.
+   Where it differs from the reference files, `vbcs-ui-guardrails.md` wins.
+   For every new application, build the checklists from
+   `templates/step2-checklist-template.html` and `templates/review-checklist-template.html`.
+   This repository is public: never write real endpoints, service connection names, client names,
+   client IDs, scopes, hosts or secrets into any file here.
 
 2. **Follow Exact Steps:** Follow the workflow in this order, with no skipped steps and no assumptions:
    Understand -> Checklist -> my review -> my approval -> JSON -> HTML -> CSS -> JS -> Events -> Validate.
