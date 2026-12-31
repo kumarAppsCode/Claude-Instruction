@@ -167,6 +167,16 @@ Add a comment above every HTML block: search area, toolbar, each button, table, 
 ```html
 <!-- Renew disabled: grey -->
 ```
+## Search filters
+
+- `filterCriterionListener` must update `searchObj`, reset `in_offset` to `0`, then call `searchAc`.
+  The user must not have to click Search after choosing or removing a filter.
+- Read filter values whether they are plain (`"2026-12-01"`) or wrapped by field name
+  (`{ "request_date": "2026-12-01" }`), at any nesting depth.
+- Keep date-only values as they are. Convert date-time values to the local date.
+- Test each filter (keyword, date, status, document status): select it, remove it,
+  and check the values sent to the server and the rows returned.
+
 
 ## 7. Final check before delivery
 
@@ -179,5 +189,7 @@ Do not deliver until every item is checked.
 - [ ] Every CSS rule has a why / using / what happens comment.
 - [ ] Every HTML block has a comment.
 - [ ] Anything not created or not tested is stated clearly.
+- [ ] Selecting or removing any filter runs the search automatically.
+- [ ] Every search filter has been tested and changes the results.
 
 <!-- Add new rules above section 7 -->
