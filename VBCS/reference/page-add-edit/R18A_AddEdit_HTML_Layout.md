@@ -34,6 +34,7 @@ Different screens use different accepted layouts, so the markup is kept per patt
 | H11 | Loading dialog opened / closed with `toggleDialogSafe`; one `#loadingDialog` per page. |
 | H12 | Totals come from the GET response `P_TOTALS` (R18 Rule 3), never summed from the current page rows. |
 | H13 | Never copy encrypted literals, real hosts / URLs, e-mails, GUIDs, keys from base code – constants by name only. |
+| H14 | Every `oj-dialog` has `cancel-behavior="icon"`, `drag-affordance="title-bar"`, `modality="modeless"`. Exception: loading and download progress dialogs stay as shown in §5. See `../../vbcs-ui-guardrails.md`. |
 
 ---
 
@@ -110,7 +111,7 @@ P2 adds the train and step panels inside `slot="main"`; P3 uses `style="padding-
 
 ```html
 <!-- Child line dialog -->
-<oj-dialog id="<child>Dialog" dialog-title="Add <Child>" cancel-behavior="none" modality="modal"
+<oj-dialog id="<child>Dialog" dialog-title="Add <Child>" cancel-behavior="icon" modality="modeless"
   drag-affordance="title-bar" position.at.vertical="top" position.my.vertical="top">
   <div slot="body">
     <oj-validation-group id="<child>Form" valid="{{ $variables.validationObj.<child>Form }}">
@@ -127,7 +128,7 @@ P2 adds the train and step panels inside `slot="main"`; P3 uses `style="padding-
 </oj-dialog>
 
 <!-- Delete -->
-<oj-dialog id="deleteDialog" dialog-title="Delete" cancel-behavior="none" modality="modal"
+<oj-dialog id="deleteDialog" dialog-title="Delete" cancel-behavior="icon" modality="modeless"
   drag-affordance="title-bar" position.at.vertical="top" position.my.vertical="top">
   <div slot="body"><p id="deleteDialogText">Are you sure you want to delete this line?</p></div>
   <div slot="footer">
@@ -137,7 +138,7 @@ P2 adds the train and step panels inside `slot="main"`; P3 uses `style="padding-
 </oj-dialog>
 
 <!-- Close -->
-<oj-dialog id="closeDialog" dialog-title="Close" cancel-behavior="none" modality="modal"
+<oj-dialog id="closeDialog" dialog-title="Close" cancel-behavior="icon" modality="modeless"
   drag-affordance="title-bar" position.at.vertical="top" position.my.vertical="top">
   <div slot="body"><p id="closeDialogText">Unsaved changes will be lost. Do you want to close this page?</p></div>
   <div slot="footer">
@@ -147,7 +148,7 @@ P2 adds the train and step panels inside `slot="main"`; P3 uses `style="padding-
 </oj-dialog>
 
 <!-- About -->
-<oj-dialog id="aboutDialog" dialog-title="About" cancel-behavior="none" modality="modal"
+<oj-dialog id="aboutDialog" dialog-title="About" cancel-behavior="icon" modality="modeless"
   drag-affordance="title-bar" position.at.vertical="top" position.my.vertical="top">
   <div slot="body">
     <oj-form-layout id="aboutForm" label-edge="start" label-width="45%" readonly="true" max-columns="1">
@@ -235,5 +236,6 @@ cancel request, return to creator) → `R18B_AddEdit_Approval_Actions.md` §5.
 - [ ] All tags balanced.
 
 ## Changelog
+- 2026-12-31 - Dialogs: child line, delete, close and about use `cancel-behavior="icon"` and `modality="modeless"` (H14). Loading and download progress unchanged.
 - 2026-12-08 – FINAL v2: became the pattern registry. CIC markup moved to `R18A_P1_Section_Cards_CIC.md`; added P2 (Train / wizard, base code v2), P3 (Header + line table, base code v3) and the PX template. Common rules generalized (column rule per pattern, H11–H13 added).
 - 2026-12-08 – FINAL v1: CIC-only layout (rules H1–H13, card rows, tab card, standard dialogs, self-check).
